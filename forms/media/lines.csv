@@ -1,0 +1,4 @@
+name,label,direction,outbound,n_stops,departure
+TST-1,TST-1 Linha de teste A (ida),to_school,,4,08:20
+TST-1R,TST-1R Linha de teste A (volta),from_school,TST-1,4,17:30
+TST-2,TST-2 Linha de teste B (ida),to_school,,3,08:30

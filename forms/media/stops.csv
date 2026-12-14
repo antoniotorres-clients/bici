@@ -1,0 +1,12 @@
+name,label,line,order,stop_id,planned,role,expected
+TST-1-1,Ponto de encontro do jardim,TST-1,1,TST-P1,08:20,origin,3
+TST-1-2,Esquina da padaria,TST-1,2,TST-P2,08:27,stop,2
+TST-1-3,Largo da fonte,TST-1,3,TST-P3,08:35,stop,4
+TST-1-4,Escola de teste,TST-1,4,TST-ESC,08:45,terminal,
+TST-1R-1,Escola de teste,TST-1R,1,TST-ESC,17:30,origin,
+TST-1R-2,Largo da fonte,TST-1R,2,TST-P3,17:40,stop,3
+TST-1R-3,Esquina da padaria,TST-1R,3,TST-P2,17:48,stop,1
+TST-1R-4,Ponto de encontro do jardim,TST-1R,4,TST-P1,17:55,terminal,2
+TST-2-1,Paragem do quiosque,TST-2,1,TST-Q1,08:30,origin,2
+TST-2-2,Rotunda do coreto,TST-2,2,TST-Q2,08:38,stop,3
+TST-2-3,Escola de teste,TST-2,3,TST-ESC,08:46,terminal,
