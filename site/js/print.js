@@ -15,7 +15,6 @@ const clone = (selector) => [$(selector).cloneNode(true)];
 // The project view prints only the project, under its own title.
 // off: not ticked at first. The map shows where the houses are, and a PDF tends to be passed on.
 function parts() {
-  if (document.body.dataset.kind === 'count') return countParts();
   if (document.body.dataset.kind === 'comboio' && document.body.dataset.view === 'project') return bikeParts();
   const themes = $$('#qgroups > .qgroup').map((group, i) => ({ key: `theme ${i} ${group.querySelector('b').textContent}`, label: group.querySelector('b').textContent,
     note: `${group.querySelectorAll('.qgrid > .card').length}`, build: () => [themeCopy(group)] }));
@@ -37,16 +36,6 @@ function parts() {
   ].filter(Boolean);
 }
 
-// A count project (count-view.js): its own sections, then the quality and the local copy, as the page shows them.
-function countParts() {
-  const part = (id) => ({ key: id, label: heading(id), build: () => clone(id) });
-  return [part('#countOverview'), part('#countPoints'),
-    shown('#countMapPanel') && { key: 'count map', label: heading('#countMap'), note: tx`mostra os locais de contagem`, off: true, build: countMapCopy },
-    ...['#countDay', '#countWho', '#countSessions'].map(part),
-    { key: 'quality', label: heading('#quality'), build: () => clone('#quality') },
-    { key: 'copy', label: heading('#copy'), off: true, build: () => clone('#copy') }].filter(Boolean);
-}
-
 // A bike bus project (bikebus-view.js), in the project view: its own sections. The map of the routes is a picture.
 function bikeParts() {
   const part = (id) => ({ key: id, label: heading(id), build: () => clone(id) });
@@ -66,17 +55,6 @@ async function bikeLinesCopy() {
     await image.decode();
     canvas.replaceWith(image, ...[...copy.querySelectorAll('.mapcredits')].map((c) => el('p', 'pcredits', c.textContent)));
   } else canvas.closest('.card').remove();
-  copy.querySelector('.mapbar')?.remove();
-  return [copy];
-}
-
-async function countMapCopy() {
-  const copy = $('#countMap').cloneNode(true);
-  const image = el('img');
-  image.alt = '';
-  image.src = await source.mapImage();
-  await image.decode();
-  copy.querySelector('#countMapCanvas').replaceWith(image, ...[...copy.querySelectorAll('.mapcredits')].map((c) => el('p', 'pcredits', c.textContent)));
   copy.querySelector('.mapbar')?.remove();
   return [copy];
 }

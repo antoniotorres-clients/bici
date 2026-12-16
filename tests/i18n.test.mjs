@@ -12,7 +12,7 @@ const ALL = { ...EN, ...DEMO_EN };
 
 /* ---------- the texts ---------- */
 // The same in every language.
-const NAMES = new Set(['Field', 'Bici', 'antoniotorres.eu', '/field', '/bici', 'Português', 'English', 'PT', 'EN', 'ISO 8601', 'WGS 84', 'RFC 7946', 'XLSForm', 'KoboToolbox', 'GeoJSON']);
+const NAMES = new Set(['Bici', 'antoniotorres.eu', '/bici', 'Português', 'English', 'PT', 'EN', 'ISO 8601', 'WGS 84', 'RFC 7946', 'XLSForm', 'KoboToolbox', 'GeoJSON']);
 const decode = (s) => s.replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 
 function pageTexts() {
@@ -81,7 +81,7 @@ test('a translation has the values and the figures of its original', () => {
 function run(lang, body) {
   const script = `
     const lang = ${JSON.stringify(lang)};
-    Object.defineProperty(globalThis, 'localStorage', { value: { getItem: (k) => (k === 'kc.lang' ? lang : null) }, configurable: true });
+    Object.defineProperty(globalThis, 'localStorage', { value: { getItem: (k) => (k === 'bici.lang' ? lang : null) }, configurable: true });
     const from = (name) => import(${JSON.stringify(new URL('../site/js/', import.meta.url).href)} + name);
     const out = await (async () => { ${body} })();
     console.log(JSON.stringify(out));`;

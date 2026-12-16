@@ -3,7 +3,7 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { biciHead, handle, movedTo, upstreamUrls, publicLocation, PAGES_ORIGIN } from '../worker/site.js';
+import { handle, movedTo, upstreamUrls, publicLocation, PAGES_ORIGIN } from '../worker/site.js';
 
 const PUBLIC = 'https://antoniotorres.eu';
 let calls;
@@ -75,23 +75,17 @@ test('the old address moves straight on to the new one, keeping the path and que
   for (const path of ['/bici-viewerx/', '/bici-viewer-old', '/other/bici-viewer/', '/field-viewer/', '/kobo-viewer/']) assert.equal(movedTo(PUBLIC + path), null, path);
 });
 
-test('Bici gets its own title and link preview, and nothing of Field', async () => {
+test('the HTML of Bici has its own title and link preview, and is served as it is', async () => {
   const page = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
   answer = () => new Response(page, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': String(page.length), ETag: '"abc"' } });
   const res = await handle(req('/bici/'));
-  assert.equal(res.headers.get('Content-Length'), null, 'the length of the file changed');
-  const bici = await res.text();
-  const head = bici.slice(0, bici.indexOf('</head>'));
+  assert.equal(res.headers.get('Content-Length'), String(page.length));
+  assert.equal(await res.text(), page);
+  const head = page.slice(0, page.indexOf('</head>'));
   assert.match(head, /<title>Bici<\/title>/);
   assert.match(head, /<meta property="og:url" content="https:\/\/antoniotorres\.eu\/bici\/">/);
   assert.match(head, /<meta property="og:title" content="Bici">/);
   assert.doesNotMatch(head.replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, ''), /Field|share\.png|og:image/);
-  assert.equal(bici.slice(bici.indexOf('</head>')), page.slice(page.indexOf('</head>')), 'only the head changes');
-  assert.equal(biciHead('<p>no markers</p>'), '<p>no markers</p>');
-  // The page published before the split still had "Field Viewer" as its title: Bici's is written over either.
-  const before = page.replace('<title>Field</title>', '<title>Field Viewer</title>');
-  assert.match(biciHead(before), /<title>Bici<\/title>/);
-  assert.doesNotMatch(biciHead(before), /<title>Field/);
 });
 
 test('serves a file with its type and cache headers, sending only cache headers upstream', async () => {

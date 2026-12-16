@@ -1,4 +1,4 @@
-/* Field and Bici (edition.js). Visual system taken from the approved demo:
+/* Bici (edition.js). Visual system taken from the approved demo:
    Lato, warm whites and beiges, orange for data and headings, yellow accent, square cards. */
 :root {
   --orange: #de791c; --orange-dk: #b35c0f; --gold: #e7a614; --yellow: #fff100; --yellow-2: #fff2ad; --yellow-3: #fffcee;
@@ -16,13 +16,12 @@ button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid #2a6fb0; outline-offset: 2px; }
 [hidden] { display: none !important; }
 /* Markup of one edition only (edition.js): the script "edition" in index.html names the edition before anything shows. */
-html[data-edition="field"] [data-only]:not([data-only~="field"]),
 html[data-edition="bici"] [data-only]:not([data-only~="bici"]) { display: none !important; }
 .muted { color: var(--ink-2); }
 
 /* ---------- antoniotorres.eu brand layer ----------
-   The same block heads the stylesheet of Field and Bici (kobo-viewer) and of Eco Viewer (eco-viewer):
-   copied, not shared, so the products stay apart. Change it in both repositories together. Each page brings its own
+   The same block heads the stylesheet of Field (field), Bici (bici) and Eco (eco): copied, not shared, so the products
+   stay apart. Change it in all three repositories together. Each page brings its own
    colours; the brand is the ink, the hairlines, the small tracked labels, the yellow dot and the way things arrive:
    content rises into place, a rule draws itself, one word turns (inspired by upnorthgroup.eu). */
 :root {
@@ -715,24 +714,10 @@ footer .democontact { grid-column: 1 / -1; }
   .printout .timeline { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
-/* Count projects (Field Counter, count-view.js): body[data-kind="count"] shows the count sections in the place of the
-   survey ones. Without it the count sections never show, so the survey pages stay as they were. */
-body:not([data-kind="count"]) .count-data { display: none !important; }
-/* Counts are another kind of data, so they get their own accent: soft teal in the place of orange and gold, through the
-   same variables (as .tourcard does). Survey pages never carry data-kind="count" and keep their colours. */
-body[data-kind="count"] { --orange: #2a9d8f; --orange-dk: #1d7468; --gold: #7fc8bc; }
-body[data-kind="count"] [stroke="#de791c"] { stroke: var(--orange); } /* drawings with the colour written in (hero, export icons) */
-body[data-kind="count"] [fill="#de791c"] { fill: var(--orange); }
-body[data-kind="count"] [stroke="#e7a614"] { stroke: var(--gold); }
-body[data-kind="count"] :is(#overview, #collection, #questions, #members, #crosstabs, #map, #ai),
-body[data-kind="count"] nav.areas a.needs-data:is([href="#overview"], [href="#collection"], [href="#questions"], [href="#members"], [href="#crosstabs"], [href="#map"], [href="#ai"]) { display: none !important; }
-#countPdf { margin-left: auto; }
 .cstack { display: grid; gap: 20px; }
 .cstack > .findings, .cstack .pair { margin: 0; }
 .cstack .ptable.sessions table { font-size: 13.5px; }
 .cstack .ptable.sessions td:last-child { text-align: left; color: var(--ink-2); }
-#countMapCanvas { position: relative; height: 480px; background: var(--beige-2); }
-#countMapNotice:empty, #countMapSpread:empty { display: none; }
 
 /* School bike bus projects (bikebus-view.js): in the project view, body[data-kind="comboio"] shows the bike bus sections in
    the place of the project overview. The survey tabs of the project keep their sections. Colours: blue. */

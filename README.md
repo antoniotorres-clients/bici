@@ -5,7 +5,8 @@ fill two KoboToolbox forms in KoboCollect, and the page pulls the submissions, k
 them and shows the lines, stops, trips, safety and impact, with no configuration. Personal proof of concept.
 
 The page came from the `field` repository on 2026-12-16 (commit `20d69a8`), where Field and Bici were two editions of
-one page. Here it always opens as Bici; the code of the Field edition is still present until it is removed.
+one page. The Field edition's code (counts, the survey and count demos, Field's markup, icons and login) was removed
+here on the same day; the survey analysis stays, for the survey tabs of a bike bus project.
 
 ## Layout
 
@@ -51,7 +52,7 @@ tab).
 ### Address proxy Worker (once, by hand)
 
 `worker/site.js` serves the GitHub Pages files at `https://antoniotorres.eu/bici/`, where Bici's tokens and local copies
-already live in the browser, and writes Bici's title and link preview into the page. The old address `/bici-viewer`
+already live in the browser, as they are (Bici's title and link preview are in `site/index.html`). The old address `/bici-viewer`
 moves on to `/bici` with the rest of the path (302 for now; 301 once the change has settled). It accepts only GET and
 HEAD, serves only those paths, sends no cookies and stores nothing.
 

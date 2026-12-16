@@ -13,9 +13,13 @@ data only.
 ## Origin of the code
 
 The page was copied from the `field` repository at commit `20d69a8` on 2026-12-16, when Field and Bici were two
-editions of one page. The script `edition` in `site/index.html` always names Bici; the Field edition's code is still
-here until it is removed in its own pull request. Until then, the decisions behind the shared code are those recorded in
-`field`'s `CLAUDE.md` at that commit. From the split on, shared code diverges; a check in the hub is planned to list the shared files that differ.
+editions of one page. The script `edition` in `site/index.html` always names Bici. The Field edition's code was removed
+on the same day: the count screen, the survey and count demos, Field's markup, styles, icons, login and texts. What
+stays: the survey analysis (the survey tabs of a bike bus project use it), Field's recognisers in `kind.js` (so a count
+project never shows here as surveys) and `demo-data.js`, an invented survey study that is no longer a demo but feeds
+the survey analysis tests and `dice()` of `demo-bikebus.js`. The decisions behind the shared code are those recorded in
+`field`'s `CLAUDE.md` at commit `20d69a8`. From the split on, shared code diverges; a check in the hub is planned to
+list the shared files that differ.
 
 ## Names that never change
 
