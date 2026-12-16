@@ -1,0 +1,4 @@
+title = "bici gitleaks config"
+
+[extend]
+useDefault = true

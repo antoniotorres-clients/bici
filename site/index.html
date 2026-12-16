@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Field</title>
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Which page this is (edition.js), before anything is drawn. This repository publishes Bici only, at every address,
+     localhost included; the code of the Field edition is still here until it is removed (task drop-viewer, phase 5). -->
+<script id="edition">
+(function (doc) {
+  doc.documentElement.setAttribute('data-edition', 'bici');
+  doc.title = 'Bici';
+  var icons = doc.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]');
+  for (var i = 0; i < icons.length; i++) icons[i].setAttribute('href', icons[i].getAttribute('href').replace(/^(.*)(\.\w+)$/, '$1-bici$2'));
+})(document);
+</script>
+<!-- The public address is antoniotorres.eu/bici/ (worker/site.js serves these files there): GitHub Pages only
+     publishes them, at /bici/, so a visit to its address moves on before anything is stored there. Once per tab: if the
+     address ever leads back here, the page stays instead of bouncing between the two. The mark is Bici's own, because
+     Field's page on GitHub Pages shares this origin and its tab storage. -->
+<script id="address">
+(function (loc, store) {
+  if (loc.hostname !== 'antoniotorres-clients.github.io') return;
+  try {
+    if (store.getItem('bici.moved')) return;
+    store.setItem('bici.moved', '1');
+  } catch (e) { return; }
+  loc.replace('https://antoniotorres.eu/bici' + loc.pathname.replace(/^\/bici(?=\/|$)/, '') + loc.search + loc.hash);
+})(location, sessionStorage);
+</script>
+<!-- Preview shown when the address is shared (WhatsApp, Teams), for Field: worker/site.js writes Bici's from "preview"
+     to "/preview". The image address must be absolute; it is the public one, which keeps working when the repository is
+     renamed. -->
+<!-- preview -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://antoniotorres.eu/field/">
+<meta property="og:title" content="Field">
+<meta property="og:description" content="Automatic analysis of KoboToolbox surveys and counts">
+<meta property="og:image" content="https://antoniotorres.eu/field/share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Field, over a contour map with a dashed line of sampling points">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /preview -->
+<link rel="stylesheet" href="vendor/lato/lato.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="locked">
+
+<!-- The splash, on every load, with the login for who is not in yet. While the body is "locked" only this shows
+     (app.css). gate.js opens it. The fields have no name, so the browser can never put them in an address.
+     Each page has its own invented drawing, shown by data-only: Field a transect over contour lines, with social
+     and biological sampling points; Bici a bike bus line through a street plan, from home to school. demo.js walks
+     the drawing of the page: its .transect, and its stops (g) from left to right. The bar on top, the rule and the label
+     under the name are the antoniotorres.eu brand layer (app.css). -->
+<section class="gate" id="gate" aria-labelledby="gateName"
+  style="background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .18 .7 0 0 0 -.27'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23g)'/%3E%3C/svg%3E&quot;)">
+  <div class="at-bar"><span class="at-sign">antoniotorres.eu<span data-only="field">/field</span><span data-only="bici">/bici</span></span>
+    <div class="gatelang" role="group" aria-label="Idioma"><button class="textbtn" type="button" data-lang="pt" title="Português">PT</button><button class="textbtn" type="button" data-lang="en" title="English">EN</button></div>
+  </div>
+  <div class="land" data-only="field">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M-60 292q24-52 38-82 14-30 28-58 14-28 29-50 16-22 40-37 25-15 65-18 40-4 70-6 30-2 64-11 34-10 63-20 29-10 56-20 27-10 57-28 30-18 35-22M-60 813q40 33 60 50 21 17 44 37 23 20 43 40 19 20 37 40 18 20 40 40 22 20 56 40M482 1060q58-23 86-42 27-18 50-33 22-16 52-30 30-14 50-14 20-1 50 13 30 13 51 30 22 16 50 34 29 18 77 42M1112 -60q48 24 78 20 30-5 70-9 40-3 70 4 30 7 60 20 30 14 52 29 21 16 41 36 19 20 38 44 19 24 33 50 13 26 20 63 6 37 15 70 9 33 20 55 11 22 20 60 9 38-7 68-15 30-29 50-14 20-14 53 1 33 21 51 20 18 60 47M171 580q8-20 29-20 20 0 46 20 25 20 18 50-8 30-46 31-38 2-47-30-9-31 0-51M-60 397q59-37 82-47 22-10 16-40-6-30-2-66 4-37 15-60 11-24 30-47 19-23 49-33 30-11 70-15 40-5 70-12 30-8 60-14 30-6 70-5 40 1 60 1 20 0 40-30 20-29 34-49 13-20 31-40M-60 716q80-16 100-31 20-15 33-40 13-25 20-57 7-31 17-63 10-31 30-57 20-26 50-10 30 16 55 29 26 13 50 26 25 13 45 33 20 20 34 47 13 27 0 54-14 28-36 40-22 13-50 25-28 11-68 17-40 6-80 7-40 0-61 12-20 12-20 50 1 38 19 60 17 22 35 42 18 20 35 40 17 20 37 40 19 20 47 34 28 14 68 15 40 1 80-1 40-2 70-6 30-4 60-17 30-13 51-29 21-16 40-36 19-20 36-50 16-30 30-52 13-22 44-20 30 2 56 22 26 20 47 40 22 20 42 40 20 20 41 40 21 20 42 36 21 17 41 30 20 14 54 34M1021 -60q-1 62-22 81-21 19-50 30-29 10-59 20-30 10-70 13-40 2-70-4-30-6-70-6-40 1-25 13 16 13 46 23 31 10 58 20 27 10 64 17 37 7 77 7 40-1 77-7 38-7 60-19 23-13 53-30 30-18 50-29 20-11 50-27 30-16 60-22 30-7 60 0 30 6 60 22 30 15 50 28 20 13 42 31 21 19 39 49 17 30 23 60 5 30 14 60 9 30 22 60 14 30 17 52 3 22-10 50-13 28-31 48-18 20-37 42-19 22-39 47-20 25-40 43-20 19-46 34-27 14-50 30-24 16-14 38 10 22 34 24 23 2 50-8 27-10 56-26 30-17 60-26 30-9 60-3 30 6 90 44M1187 1060q53-25 83-36 30-10 70-16 40-5 80 2 40 7 67 19 27 11 68 31M-60 504q40-24 59-4 19 20 7 50-11 30-38 40-27 10-28 10M710 -60q30 40 70 48 40 7 70-10 30-17 27-38M1660 819q-46-39-73-50-27-11-57-2-30 9-49 31-19 22-20 44-1 22 19 48 20 26 40 44 20 17 40 33 20 17 50 34 30 17 50 22M117 240q1-20 17-40 16-20 41-31 25-11 56-20 30-9 70-19 39-9 79-4 40 5 70 19 30 14 51 24 22 11 60 20 39 9 79 8 40 0 70 6 30 6 60 15 30 9 70 14 40 5 77 7 38 1 61 1 23 0 58-10 35-10 60-25 24-16 44-32 20-17 43-35 23-18 50-30 27-13 57-10 30 2 60 17 30 15 50 32 20 17 35 45 15 28 25 58 10 30 23 60 13 30 18 60 5 30-8 56-13 25-33 46-20 21-40 38-20 16-50 33-30 16-59 27-29 10-52 20-24 10-52 25-27 15-56 30-28 15-60 25-31 10-61 15-30 6-63 10-33 5-70 11-37 5-77 0-40-5-70-15-30-11-60-18-30-7-61-10-31-3-60-14-29-12-49-31-20-19-39-48-20-30-30-51-11-21-31-41-20-19-50-31-30-11-60-20-30-8-60-25-30-17-50-34-20-17-40-39-20-22-32-45-13-24-11-44M197 856q-4-36 20-46 23-11 53-22 30-11 70-19 40-8 80 1 40 9 60 22 20 13 39 41 19 27 19 47 0 20-19 42-19 22-49 33-30 10-70 12-40 2-80-2-40-4-60-15-20-12-40-35-20-23-23-59M958 870q-9-30 16-46 26-16 63-10 36 6 70 9 33 4 73 7 40 3 68 17 28 13 40 33 12 20 0 40-12 20-40 39-28 18-49 30-20 11-60 19-39 9-69-6-30-14-50-35-20-21-37-44-16-23-25-53M1660 863q-40-33-70-45-30-12-51 5-20 17-10 41 11 25 31 46 20 21 40 37 20 16 60 29M152 240q5-20 27-36 21-16 51-27 30-11 60-20 30-9 70-7 40 1 69 16 30 14 50 28 21 14 51 28 30 13 70 10 40-3 80-1 40 1 70 9 30 9 60 15 30 7 70 10 40 4 80 7 40 4 74-4 34-8 60-26 26-18 46-35 20-16 40-33 20-16 50-31 30-16 69-9 39 6 60 21 21 14 39 40 18 25 30 55 12 30 22 51 10 21 19 60 8 39-10 69-18 30-38 48-21 17-42 30-22 12-50 23-29 11-59 22-30 11-60 26-30 15-57 28-27 13-58 23-30 10-63 16-32 5-62 10-30 5-70 13-40 8-80 4-40-3-70-15-30-11-60-21-30-10-60-17-30-7-60-23-30-15-46-36-16-21-28-51-12-30-33-50-22-20-45-30-24-10-61-19-37-9-67-19-30-10-50-23-20-12-40-31-20-19-36-48-17-30-12-50M248 860q3-20 28-34 24-15 54-22 30-7 60 0 30 6 52 21 23 15 34 45 11 30-13 46-23 16-63 20-40 3-80-6-40-9-58-29-18-21-14-41M1043 910q-7-30 25-36 32-6 72-6 40 1 65 16 24 16 10 40-15 25-45 40-30 16-50 15-20 0-45-20-25-19-32-49M182 270q-2-10 9-30 12-20 40-35 29-14 59-24 30-9 70-6 40 3 60 14 20 12 43 31 23 20 50 37 27 17 67 13 40-4 70-10 30-5 60-1 30 4 63 12 33 9 70 15 37 5 69 10 32 4 70 12 38 7 68-1 30-9 50-28 20-19 41-39 21-20 46-40 25-20 49-31 24-11 54-8 30 3 54 21 23 18 40 46 16 28 27 50 11 22 24 52 14 30 9 62-4 31-24 53-20 22-50 38-30 17-60 27-30 10-58 20-27 10-50 20-22 11-52 23-30 13-60 23-30 9-67 16-37 8-70 16-33 8-63 15-30 6-70 3-40-4-68-15-28-11-53-21-25-10-54-20-29-10-57-28-28-19-38-46-10-27-20-52-10-26-40-40-30-15-60-23-30-8-64-14-35-7-67-17-33-10-56-26-23-16-41-40-18-24-20-34M318 872q-2-12 30-19 32-7 42 15 10 22-30 18-40-3-42-14M280 299q-20-19-7-39 14-20 50-25 37-6 59 10 22 15 30 39 8 23-22 34-30 10-60 6-30-5-50-25M628 380q2-20 21-40 19-20 55-23 36-3 66 3 30 6 70 13 40 6 70 12 30 7 60 20 30 13 52 24 22 11 59 11 36 0 49-20 12-20 23-50 10-30 28-54 19-24 49-40 29-16 50-13 20 3 40 22 20 19 38 47 18 28 27 58 9 30-8 56-17 26-47 38-30 12-60 19-30 7-60 15-30 8-60 15-30 8-60 18-30 10-60 23-30 12-60 25-30 12-60 23-30 11-60 15-30 3-60-4-30-8-55-21-24-12-50-29-25-18-39-40-13-23-16-63-3-40-2-60M674 400q3-20 25-37 21-17 61-14 40 3 70 8 30 4 70 13 40 10 60 21 20 11 40 34 20 22 10 49-9 26-30 39-20 14-50 29-30 15-60 23-30 9-68 2-37-7-60-20-22-14-42-37-20-23-24-57-5-33-2-53M1192 340q2-20 15-41 13-22 39-30 27-9 50 7 24 16 39 40 15 24 10 55-5 30-35 41-30 11-61 9-32-1-46-31-14-30-11-50M718 440q2-20 22-37 20-18 60-17 40 1 73 8 34 6 60 26 26 20 24 40-3 20-27 40-25 20-48 30-23 10-56 10-33 0-60-16-26-16-38-40-12-24-10-44"/>
+    <path class="index" d="M-60 452q58-32 79-31 21 1 37 30 17 29 10 59-6 31-16 60-10 30-30 53-20 23-40 30-21 7-40 6M631 -60q29 56 59 67 30 10 60 19 30 8 70 6 40-3 70-17 30-14 49-34 20-21 20-41M1647 1060q-47-20-77-39-30-18-50-31-20-13-50-29-30-15-70-13-40 1-70 13-30 12-60 25-30 14-50 24-20 10-50 23-30 12-66 10-37-3-60-16-24-13-44-31-20-17-40-38-20-21-40-46-20-25-34-48-14-24-25-54-12-30-36-43-25-12-55-24-30-12-60-18-30-6-60 3-30 8-47 30-18 22-16 62 2 40-7 70-9 30-29 50-19 20-45 33-26 13-66 18-40 5-80 7-40 1-80-8-40-9-60-26-20-17-40-40-19-24-34-44-15-20-21-49-5-28 15-40 20-12 60-19 40-7 70-17 30-10 60-19 30-10 60-16 30-6 57-23 27-17 19-47-8-30-26-60-18-30-31-50-12-20-34-40-23-20-50-30-27-10-56-22-29-13-52-30-23-18-44-38-21-20-40-40-20-20-36-48-17-29-17-50 0-22 18-52 18-30 40-42 22-13 57-20 35-8 70-17 35-9 65-14 30-5 60 0 30 4 60 14 30 11 60 22 30 10 70 17 40 6 70 9 30 2 65 12 35 9 70 18 35 10 65 13 30 2 70 2 40 0 70-3 30-3 60-15 30-12 54-29 25-17 49-37 24-20 46-34 21-13 51-21 30-7 60 0 30 7 56 21 27 14 50 31 24 17 41 40 17 23 25 53 8 30 18 60 9 30 22 60 13 30 7 70-5 40-22 60-16 20-36 40-20 20-42 40-22 20-46 35-23 16-53 28-30 11-60 24-30 13-50 25-20 12-47 30-28 18-50 35-23 17-13 36 10 19 40 24 30 5 70 12 40 7 70 19 30 11 60 12 29 0 50-16 20-16 40-32 20-16 50-33 30-16 59-17 30-2 51 8 21 10 60 43M219 273q-2-13 18-33 20-20 45-30 24-10 61-10 37-1 57 11 20 12 40 33 20 21 40 44 20 23 30 46 10 24-20 29-30 5-70 2-40-3-70-7-30-5-60-16-30-12-50-34-20-23-21-35M556 360q-4-20 20-33 24-12 54-26 30-14 70-14 40 1 70 8 30 7 70 14 40 6 70 12 30 5 60 14 30 10 70 15 40 6 60-16 20-22 38-48 18-26 39-46 21-20 42-33 21-13 61-11 40 3 60 23 19 21 31 41 12 20 28 50 16 30 19 60 4 30-10 50-13 20-41 36-27 17-57 26-30 9-60 19-30 10-60 22-30 12-60 22-30 10-60 18-30 9-60 17-30 9-60 18-30 10-60 18-30 7-65 6-34-2-61-12-27-10-55-24-29-13-59-29-30-15-45-36-15-21-20-59-5-38-15-60-10-22-14-42M793 480q-16-20 5-35 22-14 52-8 30 7 20 32-10 25-36 28-25 3-41-17"/>
+    <path class="transect" d="M-20 640C90 690 130 770 250 800S480 880 660 860S850 820 950 840S1230 800 1350 690S1500 560 1620 540"/>
+    <g transform="translate(250 800)"><circle r="6"/><path d="M-19 44v-17l19-15 19 15v17zM-5 44v-11h10v11"/></g>
+    <g transform="translate(660 860)"><circle r="6"/><path d="M-15 24a6 6 0 1 0 12 0a6 6 0 1 0-12 0M-20 52v-6a11 11 0 0 1 22 0v6M6 27a5 5 0 1 0 10 0a5 5 0 1 0-10 0M8 38a9 9 0 0 1 12 8v6"/></g>
+    <g transform="translate(950 840)"><circle r="6"/><path d="M-14 54C-8 42 0 34 8 28M-9 46C-20 28-4 16 18 17C20 38 8 54-9 46z"/></g>
+    <g transform="translate(1350 690)"><circle r="6"/><path d="M0 56V16M0 44L-16 24M0 44L16 24"/></g>
+  </svg>
+  </div>
+  <div class="land" data-only="bici">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path class="street" transform="rotate(-10 800 500)" d="M-20 -390h100a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM120 -390h260a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-260a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM-20 -260h100a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM120 -260h130a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM290 -260h292a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-292a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM638 -260h102a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-102a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM780 -260h80a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM900 -260h290a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-290a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM-210 -100h290a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-290a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM120 -100h130a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM290 -100h90a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM420 -100h320a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-320a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM780 -100h80a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM900 -100h150a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1090 -100h270a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1400 -100h90a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1530 -100h170a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-170a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1740 -100h230a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-230a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM-210 10h150a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM-20 10h270a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM290 10h90a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM420 10h162a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-162a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM638 10h222a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-222a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM900 10h150a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1090 10h100a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1230 10h260a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-260a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1530 10h170a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-170a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1740 10h110a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-110a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM-210 160h150a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM-20 160h100a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM120 160h260a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-260a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM420 160h162a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-162a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM638 160h102a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-102a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM780 160h270a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1090 160h100a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1230 160h130a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1400 160h300a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-300a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1740 160h110a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-110a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM-330 285h270a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM-20 285h100a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM120 285h130a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM290 285h292a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-292a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM638 285h102a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-102a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM780 285h80a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM900 285h290a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-290a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM1230 285h130a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM1400 285h90a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM1530 285h320a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-320a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM-210 423h290a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-290a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM120 423h130a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM290 423h90a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM420 423h320a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-320a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM780 423h80a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM900 423h150a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM1090 423h270a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM1400 423h90a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM1530 423h170a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-170a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM1740 423h230a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-230a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM-330 575h80a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM-210 575h150a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM-20 575h270a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM290 575h90a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM420 575h162a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-162a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM638 575h222a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-222a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM900 575h150a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1090 575h100a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1230 575h260a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-260a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1530 575h170a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-170a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1740 575h110a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-110a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM-210 685h150a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM-20 685h100a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM120 685h260a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-260a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM420 685h162a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-162a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM638 685h102a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-102a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM780 685h270a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1090 685h100a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1230 685h130a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1400 685h300a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-300a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1740 685h110a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-110a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM-330 835h270a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM-20 835h100a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM120 835h130a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM290 835h292a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-292a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM638 835h102a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-102a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM780 835h80a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM900 835h290a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-290a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1230 835h130a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1400 835h90a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1530 835h320a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-320a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM-330 960h80a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM-210 960h290a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-290a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM120 960h130a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM290 960h90a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM420 960h320a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-320a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM780 960h80a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM900 960h150a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM1090 960h270a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM1400 960h90a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM1530 960h170a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-170a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM290 1090h90a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM420 1090h162a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-162a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM638 1090h222a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-222a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM900 1090h150a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM1090 1090h100a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM1230 1090h260a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-260a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM1530 1090h170a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-170a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM1090 1250h100a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1230 1250h130a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1400 1250h300a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-300a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1530 1360h320a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-320a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10z"/>
+    <path class="transect" transform="rotate(-10 800 500)" d="M-500 675L254 675Q270 675 286 675L594 675Q610 675 610 691L610 809Q610 825 626 825L864 825Q880 825 896 825L1364 825Q1380 825 1380 809L1380 691Q1380 675 1396 675L2180 675"/>
+    <g transform="translate(308 764)"><circle r="6"/><path d="M-19 44v-17l19-15 19 15v17zM-5 44v-11h10v11"/></g>
+    <g transform="translate(669 853)"><circle r="6"/><path d="M-15 24a6 6 0 1 0 12 0a6 6 0 1 0-12 0M-20 52v-6a11 11 0 0 1 22 0v6M6 27a5 5 0 1 0 10 0a5 5 0 1 0-10 0M8 38a9 9 0 0 1 12 8v6"/></g>
+    <g transform="translate(935 806)"><circle r="6"/><path d="M-23 42a9 9 0 1 0 18 0a9 9 0 1 0-18 0M5 42a9 9 0 1 0 18 0a9 9 0 1 0-18 0M-14 42l7-14h15l6 14M-7 28l-3-6M-12 22h6M8 28l2-6h5M-14 42h14l8-14"/></g>
+    <g transform="translate(1402 572)"><circle r="6"/><path d="M-22 56V30l22-12 22 12v26zM-6 56V44h12v12M0 18V6l10 3-10 3M-14 36h6M8 36h6"/></g>
+  </svg>
+  </div>
+  <div class="gatebox">
+    <p class="gatename" id="gateName"><i aria-hidden="true"></i><span data-only="field">Field</span><span data-only="bici">Bici</span></p>
+    <div class="at-rule"></div>
+    <p class="gatetag"><span class="at-label">Análise automática de</span>
+      <span class="at-turn" data-only="field"><span class="on">inquéritos</span><span>contagens</span></span>
+      <span class="at-turn" data-only="bici"><span class="on">comboios de bicicleta</span><span>linhas</span><span>paragens</span><span>viagens</span></span></p>
+    <div class="gatelogin"><div>
+      <form class="card" id="gateForm">
+        <label class="f" for="gateUser">Utilizador</label>
+        <input class="in" id="gateUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <label class="f" for="gatePass">Palavra-passe</label>
+        <input class="in" id="gatePass" type="password" autocomplete="current-password" required>
+        <button class="btn primary" id="gateBtn" type="submit">Entrar</button>
+        <div class="error" id="gateError" role="alert" hidden></div>
+      </form>
+      <p class="gatedemo" data-only="field">Ainda não tens conta? Vê a demonstração de <button class="textbtn" type="button" data-demo="survey">inquéritos</button> ou de <button class="textbtn" type="button" data-demo="count">contagens</button>.</p>
+      <p class="gatedemo" data-only="bici">Ainda não tens conta? <button class="textbtn" type="button" data-demo="bikebus">Vê a demonstração</button>.</p>
+    </div></div>
+  </div>
+</section>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><i aria-hidden="true"></i><div data-only="field"><b>Field</b><span>Análise automática de inquéritos do KoboToolbox</span></div><div data-only="bici"><b>Bici</b><span>Análise automática de comboios de bicicleta</span></div></div>
+    <div class="sync">
+      <span id="syncText" aria-live="polite" hidden></span>
+      <div class="syncbtns" id="syncBtns" hidden>
+        <button class="btn" id="syncBtn" type="button" disabled title="Sincroniza o inquérito aberto">Sincronizar Inquérito</button>
+        <button class="btn" id="syncAllBtn" type="button" disabled title="Sincroniza todos os inquéritos publicados da conta">Sincronizar tudo</button>
+      </div>
+    </div>
+    <button class="gear" id="settingsBtn" type="button" aria-haspopup="dialog" aria-label="Definições" title="Definições">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5.6" stroke-width="3.6"/><circle cx="12" cy="12" r="9" stroke-width="3.4" pathLength="16" stroke-dasharray="1 1" stroke-dashoffset=".5"/></svg>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <svg class="contours" id="contours" viewBox="0 0 760 620" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div>
+      <div class="eyebrow" id="heroProject">Projetos e inquéritos</div>
+      <h1 id="heroTitle">Liga a tua conta do KoboToolbox</h1>
+      <div class="meta" id="heroMeta"><span>Só leitura: esta página nunca altera nem apaga nada no KoboToolbox</span><span>O teu token fica neste navegador</span></div>
+    </div>
+    <div class="herofig">
+      <div class="num" id="heroNum">0</div>
+      <div class="lbl" id="heroLbl">submissões</div>
+      <small id="heroSub">Sincroniza um inquérito para criar uma cópia neste computador</small>
+    </div>
+  </div>
+</section>
+
+<div class="menu">
+<div class="scope" id="viewTabs" role="group" aria-label="O que a página mostra">
+  <div class="wrap">
+    <button type="button" data-view="list" aria-pressed="true" title="Escolher ou pesquisar um projeto"><b>Projetos</b></button>
+    <div class="strip" id="strip"><button type="button" data-view="project" aria-pressed="false" hidden><span>Projeto</span> <b></b></button><span id="tabsLabel" hidden></span><div id="surveyTabs" role="group" aria-labelledby="tabsLabel"></div></div>
+  </div>
+</div>
+<nav class="areas" aria-label="Secções">
+  <div class="wrap"><a class="count-data" href="#countOverview" hidden>Visão Geral</a><a class="count-data" href="#countPoints" hidden>Por ponto</a><a class="count-data" href="#countMap" hidden>Mapa</a><a class="count-data" href="#countDay" hidden>Ao longo do dia</a><a class="count-data" href="#countWho" hidden>Quem passou</a><a class="count-data" href="#countSessions" hidden>Sessões</a><a class="bike-data" href="#bbOverview" hidden>Visão Geral</a><a class="bike-data" href="#bbLines" hidden>Linhas</a><a class="bike-data" href="#bbStops" hidden>Paragens</a><a class="bike-data" href="#bbTrips" hidden>Viagens</a><a class="bike-data" href="#bbSafety" hidden>Segurança</a><a class="bike-data" href="#bbImpact" hidden>Impacto</a><a class="bike-data" href="#bbCheck" hidden>A verificar</a><a class="needs-data" href="#overview" hidden>Visão Geral</a><a class="needs-data" href="#collection" hidden>Acompanhamento da recolha</a><a class="needs-data" href="#questions" hidden>Perguntas</a><a class="needs-data" href="#members" id="membersNav" hidden>Pessoas</a><a class="needs-data" href="#crosstabs" hidden>Cruzamentos</a><a class="needs-data" href="#map" hidden>Mapa</a><a class="needs-data" href="#ai" hidden>Análise com IA</a><a class="needs-data" href="#quality" hidden>Qualidade</a><a class="needs-data" href="#copy" hidden>Cópia local</a><a class="needs-data" href="#export" hidden>Exportar</a></div>
+</nav>
+</div>
+
+<main class="wrap">
+  <section class="block" id="projects">
+    <div class="shead"><div><h2>Projetos</h2><p>Escolhe um projeto para veres os seus inquéritos. A pesquisa também abre um inquérito diretamente.</p></div><span class="muted" id="activeCount"></span></div>
+    <div class="card">
+      <input class="in" id="psearch" type="search" placeholder="Pesquisar projetos e inquéritos" aria-label="Pesquisar projetos e inquéritos" autocomplete="off" hidden>
+      <p class="muted" id="pfound" role="status"></p>
+      <div class="plist" id="activeList"></div>
+      <p class="help" id="pcode" hidden>Para juntares inquéritos num projeto, começa o nome de cada um, no KoboToolbox, pelo código do projeto: T25012, por exemplo.</p>
+      <div class="error" id="projectsError" role="alert" hidden></div>
+      <button class="btn primary" id="pconnect" type="button" aria-haspopup="dialog" hidden>Ligar ao KoboToolbox</button>
+      <p class="pkey" id="pkey" hidden><i class="saved" aria-hidden="true"></i>com cópia neste computador</p>
+      <details class="more" id="moreProjects" hidden>
+        <summary>Inquéritos arquivados, apagados e rascunhos <span id="moreCount"></span></summary>
+        <p class="help">As cópias locais destes inquéritos continuam guardadas neste computador e podem ser abertas e exportadas.</p>
+        <div class="plist" id="otherList"></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="block" id="pending" hidden><div class="card"><p class="muted" role="status"></p></div></section>
+
+  <!-- Count projects (Field Counter) only: count-view.js draws these, and the survey sections stay hidden. -->
+  <section class="block count-data" id="countOverview" hidden>
+    <div class="shead"><div><h2>Visão geral da contagem</h2><p id="countNote"></p></div><button class="btn" id="countPdf" type="button" aria-haspopup="dialog">Relatório em PDF</button><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="countOverviewBody"></div>
+  </section>
+
+  <section class="block count-data" id="countPoints" hidden>
+    <div class="shead"><div><h2>Por ponto</h2><p>Peões contados em cada ponto, por dia e por horário de início.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="countPointsBody"></div>
+  </section>
+
+  <section class="block count-data" id="countMap" hidden>
+    <div class="shead"><div><h2>Mapa</h2><p id="countMapNote"></p></div></div>
+    <div class="card">
+      <div id="countMapPanel" hidden>
+        <div class="mapbar"><label>Fundo <select id="countMapBase"><option value="streets">Mapa</option><option value="satellite">Satélite (2016)</option></select></label></div>
+        <div id="countMapCanvas"></div>
+        <p class="note">Cada ponto é um local de contagem, no sítio médio das suas sessões. Quanto maior, mais peões por hora.</p>
+      </div>
+      <p class="note" id="countMapSpread"></p>
+      <p class="note" id="countMapNotice" role="status"></p>
+    </div>
+  </section>
+
+  <section class="block count-data" id="countDay" hidden>
+    <div class="shead"><div><h2>Ao longo do dia</h2><p>Peões por hora em cada hora do relógio. Cada hora conta só os minutos em que houve contagem.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="countDayBody"></div>
+  </section>
+
+  <section class="block count-data" id="countWho" hidden>
+    <div class="shead"><div><h2>Quem passou</h2><p>Zona, género e grupo de idade de cada peão contado.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="countWhoBody"></div>
+  </section>
+
+  <section class="block count-data" id="countSessions" hidden>
+    <div class="shead"><div><h2>Sessões</h2><p>Cada contagem, o tempo e as notas dos contadores.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="countSessionsBody"></div>
+  </section>
+
+  <!-- School bike bus projects only, in the project view: bikebus-view.js draws these in the place of the project overview. -->
+  <section class="block bike-data" id="bbOverview" hidden>
+    <div class="shead"><div><h2>Visão geral dos comboios</h2><p id="bbNote"></p></div><button class="btn" id="bbPdf" type="button" aria-haspopup="dialog">Relatório em PDF</button><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="bbOverviewBody"></div>
+  </section>
+
+  <section class="block bike-data" id="bbLines" hidden>
+    <div class="shead"><div><h2>Linhas</h2><p>Traçados, paragens e perfil de carga de cada linha.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack">
+      <div class="card">
+        <div class="chead"><div><h3>Mapa das linhas</h3><p id="bbMapNote"></p></div></div>
+        <div id="bbMapPanel" hidden>
+          <div class="mapbar"><label>Fundo <select id="bbMapBase"><option value="streets">Mapa</option><option value="satellite">Satélite (2016)</option></select></label></div>
+          <div id="bbMapCanvas"></div>
+          <p class="note bblines" id="bbMapLegend"></p>
+        </div>
+        <p class="note" id="bbMapNotice" role="status"></p>
+      </div>
+      <div class="cstack" id="bbLinesBody"></div>
+    </div>
+  </section>
+
+  <section class="block bike-data" id="bbStops" hidden>
+    <div class="shead"><div><h2>Paragens</h2><p>Onde as crianças entram e saem.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="bbStopsBody"></div>
+  </section>
+
+  <section class="block bike-data" id="bbTrips" hidden>
+    <div class="shead"><div><h2>Viagens</h2><p>Realização, evolução e pontualidade.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="bbTripsBody"></div>
+  </section>
+
+  <section class="block bike-data" id="bbSafety" hidden>
+    <div class="shead"><div><h2>Segurança</h2><p>Adultos por criança, ocorrências e saídas fora da paragem habitual.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="bbSafetyBody"></div>
+  </section>
+
+  <section class="block bike-data" id="bbImpact" hidden>
+    <div class="shead"><div><h2>Impacto</h2><p>Quilómetros, atividade física e novas crianças.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="bbImpactBody"></div>
+  </section>
+
+  <section class="block bike-data" id="bbCheck" hidden>
+    <div class="shead"><div><h2>A verificar</h2><p>Antes de usar os números.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="bbCheckBody"></div>
+  </section>
+
+  <section class="block needs-data" id="overview" hidden>
+    <div class="shead"><div><h2>Visão geral do inquérito</h2><p id="projectNote" hidden></p><p id="analysisNote"></p></div><button class="btn" id="projectPdf" type="button" aria-haspopup="dialog" hidden>Relatório em PDF</button><div class="auto">Calculado automaticamente</div></div>
+    <div id="projectView" hidden></div>
+    <div id="surveyView">
+    <div class="kpis" id="kpis"></div>
+    <div class="card findings">
+      <div class="chead"><div><h3>Principais resultados</h3><p>Escolhidos por regras fixas a partir dos números calculados pela página, sem IA.<span class="noprint"> Clica num tema para ver todas as perguntas.</span></p></div></div>
+      <div id="findings"></div>
+    </div>
+    </div>
+  </section>
+
+  <section class="block needs-data" id="collection" hidden>
+    <div class="shead"><div><h2>Acompanhamento da recolha</h2><p>Ritmo diário do trabalho de campo e submissões por conta do KoboToolbox.</p></div><div class="auto">Atualizado em cada sincronização</div></div>
+    <div class="g">
+      <div class="card s8">
+        <div class="chead"><div><h3 id="dailyTitle">Submissões por dia</h3><p id="dailySub"></p></div><button class="tvbtn" id="dailyTv" type="button" aria-expanded="false">Tabela</button></div>
+        <div id="daily"></div>
+        <div class="tv" id="dailyTable" hidden></div>
+      </div>
+      <div class="card s4">
+        <div class="chead"><div><h3>Por conta</h3><p>Submissões por conta do KoboToolbox. Vários inquiridores podem usar a mesma.</p></div></div>
+        <div id="people"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block needs-data" id="questions" hidden>
+    <div class="shead"><div><h2>Perguntas</h2><p id="questionsNote"></p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="qbar" id="qbar">
+      <label for="qsearch">Pesquisar perguntas</label>
+      <input class="in" id="qsearch" type="search" placeholder="Por exemplo: água" autocomplete="off">
+      <button class="btn primary" id="qtoggle" type="button"></button>
+    </div>
+    <p class="muted" id="qfound" role="status"></p>
+    <div id="qgroups"></div>
+  </section>
+
+  <section class="block needs-data" id="members" hidden>
+    <div class="shead"><div><h2 id="membersTitle">Pessoas</h2><p id="membersNote"></p></div><div class="auto">Calculado automaticamente</div></div>
+    <div id="repeats"></div>
+  </section>
+
+  <section class="block needs-data" id="crosstabs" hidden>
+    <div class="shead"><div><h2>Cruzamentos</h2><p>Compara as respostas a uma pergunta entre grupos, por exemplo a fonte de água por bairro.</p></div></div>
+    <div class="card" id="crossMain">
+      <div class="mapbar">
+        <label>Comparar <select id="crossAnswer"></select></label>
+        <label>Por <select id="crossGroup"></select></label>
+      </div>
+      <p class="muted" id="crossHint"></p>
+      <div id="crossResult" hidden>
+        <p class="note" id="crossBase" role="status"></p>
+        <div class="tv" id="crossTable"></div>
+        <div class="crosstest" id="crossTest"></div>
+        <p class="note">Uma associação não prova uma causa. O teste supõe uma amostra aleatória. Ao experimentar muitos cruzamentos, cerca de 1 em cada 20 parece significativo só por acaso.</p>
+      </div>
+    </div>
+    <div class="card groupcross" id="groupCross" hidden>
+      <h3>Dentro de um grupo</h3>
+      <p class="muted">Duas perguntas feitas a cada registo de um grupo, como cada pessoa de um agregado ou cada peão contado.</p>
+      <div class="mapbar">
+        <label>Comparar <select id="groupCrossAnswer"></select></label>
+        <label>Por <select id="groupCrossGroup"></select></label>
+      </div>
+      <p class="muted" id="groupCrossHint"></p>
+      <div id="groupCrossResult" hidden>
+        <p class="note" id="groupCrossBase" role="status"></p>
+        <div class="tv" id="groupCrossTable"></div>
+        <p class="note">Sem teste estatístico: os registos da mesma submissão não são independentes (as pessoas de uma casa, os peões de uma sessão). O quadro serve só como descrição.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block needs-data" id="map" hidden>
+    <div class="shead"><div><h2>Mapa</h2><p id="mapCount"></p></div></div>
+    <div class="card">
+      <div id="mapPanel" hidden>
+        <div class="mapbar">
+          <label>Cor dos pontos <select id="mapColour"></select></label>
+          <label>Fundo <select id="mapBase"><option value="streets">Mapa</option><option value="satellite">Satélite (2016)</option></select></label>
+          <button class="btn" id="mapExport" type="button" title="Descarrega os pontos em GeoJSON, que o ArcGIS aceita, com as respostas fechadas e numéricas">Exportar pontos para ArcGIS</button>
+        </div>
+        <div id="mapCanvas"></div>
+        <div class="maplegend" id="mapLegend"></div>
+      </div>
+      <p class="note" id="mapNotice" role="status"></p>
+    </div>
+  </section>
+
+  <section class="block needs-data" id="ai" hidden>
+    <div class="shead"><div><h2>Análise com IA</h2><p>Um resumo do inquérito com as principais conclusões, e a análise de cada pergunta aberta. Os números e as citações vêm dos dados desta página.</p></div><div class="auto">Só a teu pedido</div></div>
+    <div class="card">
+      <div id="aiPanel">
+        <p class="aiusing"><span id="aiUsing"></span><button class="textbtn" id="aiChange" type="button" aria-haspopup="dialog">Mudar nas Definições</button></p>
+        <div class="aipart">
+          <h3>Análise geral do inquérito</h3>
+          <label class="f" for="aiFocus">O que queres saber? (opcional)</label>
+          <textarea id="aiFocus" rows="2" maxlength="1000" placeholder="Por exemplo: quem pode ficar sem acesso à água, e porquê"></textarea>
+          <div class="row airun"><button class="btn primary" id="aiRun" type="button">Analisar inquérito</button><button class="textbtn" id="aiSent" type="button" aria-haspopup="dialog">O que vai ser enviado à IA?</button></div>
+          <div class="error" id="aiError" role="alert" hidden></div>
+          <div id="aiReport"></div>
+        </div>
+        <div class="aipart" id="openPart">
+          <h3>Respostas abertas</h3>
+          <div class="mapbar"><label>Pergunta <select id="openQuestion"></select></label></div>
+          <div class="row airun"><button class="btn primary" id="openRun" type="button">Analisar respostas</button><button class="textbtn" id="openSent" type="button" aria-haspopup="dialog">O que vai ser enviado à IA?</button></div>
+          <div class="error" id="openError" role="alert" hidden></div>
+          <div id="openResult"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block needs-data" id="quality" hidden>
+    <div class="shead"><div><h2>Qualidade dos dados</h2><p>A página aponta o que rever, mas nunca altera nem apaga uma submissão: as correções fazem-se no KoboToolbox.</p></div><div class="auto">Verificado automaticamente</div></div>
+    <div class="g">
+      <div class="card s4">
+        <div class="chead"><div><h3>Submissões sem alertas</h3><p>Das que estão no KoboToolbox</p></div></div>
+        <div class="score">
+          <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="50"/><circle class="ring-fg" id="qualityRing" cx="60" cy="60" r="50" pathLength="100" transform="rotate(-90 60 60)" stroke-dasharray="0 100"/></svg>
+          <div><div class="big" id="qualityPct">–</div><div class="muted" id="qualityText"></div></div>
+        </div>
+        <ul class="sevkey">
+          <li><span class="ico crit" aria-hidden="true">✕</span>Crítico: rever antes de analisar</li>
+          <li><span class="ico warn" aria-hidden="true">!</span>Atenção: confirmar com o inquiridor</li>
+          <li><span class="ico info" aria-hidden="true">i</span>Informação: completar se possível</li>
+          <li><span class="ico log" aria-hidden="true">✓</span>Registo: nada a fazer</li>
+        </ul>
+      </div>
+      <div class="card s8">
+        <div class="chead"><div><h3>Alertas encontrados</h3><p>Cada código é o valor da coluna _id no KoboToolbox</p></div></div>
+        <div id="qualityChecks"></div>
+        <div class="okline" id="qualityPassed"></div>
+        <p class="note" id="qualitySkipped"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block needs-data" id="copy" hidden>
+    <div class="shead"><div><h2>Cópia local</h2><p>Cada sincronização acrescenta à cópia neste computador. As submissões editadas mantêm as versões anteriores. Uma submissão que desapareça do KoboToolbox fica marcada aqui, nunca é apagada.</p></div><div class="auto">Só acrescenta</div></div>
+    <div class="card">
+      <div class="facts" id="copyFacts"></div>
+      <div class="qhead">Sincronizações recentes</div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+
+  <section class="block needs-data" id="export" hidden>
+    <div class="shead"><div><h2>Exportar e guardar</h2><p>Os ficheiros são criados neste computador. O CSV, o Excel e a cópia completa levam todas as respostas, incluindo nomes e localizações, se existirem.</p></div></div>
+    <div class="exp">
+      <div class="ex"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="3" width="24" height="28" fill="#fff" stroke="#3a3633" stroke-width="1.5"/><path d="M10 10h14M10 15h14M10 20h14M10 25h9" stroke="#2fa39a" stroke-width="1.5"/></svg><h3>Dados completos (CSV)</h3><p>Uma linha por submissão, com todas as respostas e os alertas de qualidade. Abre no Excel e em programas de estatística.</p><button class="btn" id="exportCsv" type="button">Descarregar</button></div>
+      <div class="ex"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="3" width="24" height="28" fill="#fff" stroke="#3a3633" stroke-width="1.5"/><path d="M10 10h14M10 14h14M17 7v10" stroke="#2fa39a" stroke-width="1.5"/><path d="M11 27v-4M16 27v-7M21 27v-5" stroke="#de791c" stroke-width="2.4"/></svg><h3>Excel com gráficos</h3><p>Todos os gráficos desta página, que podes editar no Excel, e as respostas em folhas de dados.</p><button class="btn" id="exportExcel" type="button">Descarregar</button></div>
+      <div class="ex"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="3" width="24" height="28" fill="#fff" stroke="#3a3633" stroke-width="1.5"/><path d="M10 24v-5M15 24v-9M20 24v-7M25 24V11" stroke="#de791c" stroke-width="2.4"/></svg><h3>Relatório em PDF</h3><p>Escolhe as secções que queres incluir, para imprimir ou anexar ao relatório de campo.</p><button class="btn" id="exportPdf" type="button" aria-haspopup="dialog">Escolher secções</button></div>
+      <div class="ex"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="12" fill="#fff" stroke="#3a3633" stroke-width="1.5"/><path d="M11 17l4 4 8-8" fill="none" stroke="#2e7d4f" stroke-width="2"/></svg><h3>Lista de revisão</h3><p>Só as submissões com alertas e o motivo de cada um, em Excel, para enviar aos inquiridores.</p><button class="btn" id="exportReview" type="button">Descarregar</button></div>
+      <div class="ex" id="exportMapCard" hidden><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 31C11 23 8 18 8 13a9 9 0 0 1 18 0c0 5-3 10-9 18Z" fill="#fff" stroke="#3a3633" stroke-width="1.5"/><circle cx="17" cy="13" r="3.4" fill="#de791c"/></svg><h3>Mapa para ArcGIS</h3><p>Os pontos em GeoJSON, com a localização exata e as respostas fechadas e numéricas. Sem nomes, códigos nem contactos.</p><button class="btn" id="exportMap" type="button">Descarregar</button></div>
+      <div class="ex"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="3" width="24" height="28" fill="#fff" stroke="#3a3633" stroke-width="1.5"/><path d="M13 11l-3 6 3 6M21 11l3 6-3 6" fill="none" stroke="#2a6fb0" stroke-width="1.5"/></svg><h3>Cópia completa (JSON)</h3><p>Tudo o que está guardado neste computador, com todas as versões de cada submissão, para arquivo.</p><button class="btn" id="exportBtn" type="button">Descarregar</button></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><h5>Os dados nunca se perdem</h5><p>O KoboToolbox é a fonte de verdade. Esta página guarda cópias datadas que só crescem.</p></div>
+    <div><h5>Os dados nunca são alterados</h5><p>A página lê e analisa. As correções fazem-se no KoboToolbox.</p></div>
+    <div><h5>Privado por omissão</h5><p>As submissões ficam entre o KoboToolbox e este navegador. A ponte não guarda nem regista nada. Os resultados e as respostas abertas só seguem para uma IA quando pedes uma análise.</p></div>
+    <div class="sheetlink"><button class="btn" id="methodsBtn" type="button" aria-haspopup="dialog">Ficha técnica</button><span>Como são feitos os cálculos e que normas e métodos seguem</span></div>
+  </div>
+</footer>
+
+<dialog id="settings" class="modal" aria-labelledby="settingsTitle">
+  <div class="sheet">
+    <form class="sheethead" method="dialog"><h2 id="settingsTitle">Definições</h2><button class="btn">Fechar</button></form>
+
+    <section class="set">
+      <h3>Ligação ao KoboToolbox</h3>
+      <form id="connectForm" autocomplete="off">
+        <label class="f" for="token">Token da API do KoboToolbox</label>
+        <input class="in" id="token" type="password" spellcheck="false">
+        <p class="help">Está na <a href="https://eu.kobotoolbox.org/#/account/security" target="_blank" rel="noopener noreferrer">página do token</a> do KoboToolbox, em «Chave de API» (API Key). Nunca o partilhes por email ou mensagem.</p>
+        <label class="f" for="relay">Endereço da ponte</label>
+        <input class="in" id="relay" type="url" inputmode="url" placeholder="https://kobo-relay.example.workers.dev" required>
+        <p class="help">A pequena ponte entre esta página e o KoboToolbox. Não guarda nada.</p>
+        <label class="check"><input id="remember" type="checkbox"> Lembrar o token neste computador</label>
+        <div class="row"><button class="btn primary" id="connectBtn" type="submit">Ligar</button><button class="btn" id="forget" type="button">Esquecer token</button></div>
+        <div class="error" id="connectError" role="alert" hidden></div>
+      </form>
+    </section>
+
+    <section class="set">
+      <h3>Análise com IA</h3>
+      <form id="aiForm" autocomplete="off">
+        <label class="f" for="aiProvider">Fornecedor</label>
+        <select class="in" id="aiProvider"></select>
+        <label class="f" for="aiKey">Chave da API</label>
+        <input class="in" id="aiKey" type="password" spellcheck="false" autocomplete="off">
+        <p class="help">É tua e é paga à parte ao fornecedor. Fica neste navegador e só é enviada ao fornecedor escolhido.</p>
+        <label class="check"><input id="aiRemember" type="checkbox"> Lembrar a chave neste computador</label>
+        <button class="btn primary" type="submit">Guardar chave</button>
+      </form>
+      <!-- insights.js shows the steps of the provider chosen above. -->
+      <details class="more" id="aiHow">
+        <summary>Como criar a chave</summary>
+        <ol class="help steps" data-provider="openai">
+          <li>Cria uma conta na <a href="https://platform.openai.com/" target="_blank" rel="noopener noreferrer">plataforma da OpenAI</a>. A assinatura do ChatGPT não serve: a API paga-se à parte.</li>
+          <li>Em <a href="https://platform.openai.com/account/billing/overview" target="_blank" rel="noopener noreferrer">Billing</a>, carrega saldo, por exemplo 5 $ (uns 4,60 €).</li>
+          <li>Em <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">API keys</a>, carrega em «Create new secret key» e copia a chave. Só a vês uma vez.</li>
+          <li>Aqui, escolhe OpenAI em Fornecedor, cola a chave e carrega em «Guardar chave».</li>
+        </ol>
+        <ol class="help steps" data-provider="anthropic">
+          <li>Cria uma conta na <a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">consola da Anthropic</a>. A assinatura do Claude não serve: a API paga-se à parte.</li>
+          <li>Em <a href="https://platform.claude.com/settings/billing" target="_blank" rel="noopener noreferrer">Billing</a>, compra créditos. O mínimo é 5 $ (uns 4,60 €).</li>
+          <li>Em <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">API keys</a>, carrega em «Create key» e copia a chave. Só a vês uma vez.</li>
+          <li>Aqui, escolhe Anthropic em Fornecedor, cola a chave e carrega em «Guardar chave».</li>
+        </ol>
+      </details>
+      <div class="facts costs">
+        <div><b id="costProject"></b><span>Gasto neste inquérito</span></div>
+        <div><b id="costTotal"></b><span>Gasto total</span></div>
+      </div>
+      <p class="help" id="costNote"></p>
+      <details class="more" id="aiPrices">
+        <summary>Quanto custa</summary>
+        <p class="help" id="costIntro"></p>
+        <ul class="help steps" id="costExamples"></ul>
+        <p class="help" id="costBudget"></p>
+      </details>
+    </section>
+
+    <section class="set">
+      <h3>Preferências</h3>
+      <div class="opt"><div><b>Idioma</b><p>Ao mudar, a página recarrega. Os formulários, as respostas e as análises já feitas ficam na língua em que foram escritos.</p></div><div class="row"><button class="btn" type="button" data-lang="pt">Português</button><button class="btn" type="button" data-lang="en">English</button></div></div>
+      <label class="opt"><span><b>Modo apresentação</b><span>Mostra «Conta 1», «Conta 2» em vez das contas do KoboToolbox. As respostas continuam à vista.</span></span><input id="optPresentation" type="checkbox"></label>
+      <div class="opt"><div><b>Visita guiada</b><p>O que há em cada secção e o que podes ajustar.</p></div><button class="btn" id="tourBtn" type="button">Repetir tour</button></div>
+    </section>
+
+    <section class="set">
+      <h3>Este computador</h3>
+      <div class="opt"><div><b>Cópia local</b><p><span id="storageText"></span> Limpar os dados do navegador apaga-a sempre.</p></div><button class="btn" id="storageBtn" type="button" hidden>Proteger</button></div>
+      <div class="opt"><div><b>Token e chaves</b><p>Remove deste navegador o token do KoboToolbox e as chaves de IA. As cópias e as análises ficam guardadas, mas só voltam a aparecer com esse token.</p></div><button class="btn" id="forgetAll" type="button">Remover</button></div>
+      <div class="opt"><div><b>Sessão</b><p>Ao sair, a página volta a pedir o login. O token, as chaves e as cópias ficam neste navegador.</p></div><button class="btn" id="leaveBtn" type="button">Sair</button></div>
+    </section>
+  </div>
+</dialog>
+
+<!-- tests/tour.test.mjs checks that the tour covers the whole menu and that the buttons and settings it quotes exist.
+     tour.js fills in the section names from the menu. -->
+<dialog id="tour" class="tour" aria-labelledby="tourTitle1">
+  <div class="lit" id="tourLit"></div>
+  <svg class="trail" aria-hidden="true"><path id="tourLine" pathLength="1"/></svg>
+  <div class="dot" id="tourDot" aria-hidden="true">
+    <svg viewBox="-60 -60 120 120"><path d="M22,1C21,14 10,20 -3,19C-16,18 -22,9 -20,-3C-18,-15 -8,-21 4,-20C15,-19 23,-11 22,1Z"/><path d="M39,-3C40,17 22,33 2,34C-19,35 -37,21 -37,1C-37,-19 -21,-36 1,-35C22,-34 38,-22 39,-3Z"/><path d="M55,4C53,32 28,51 -1,52C-31,53 -54,31 -55,2C-56,-28 -31,-52 -1,-54C30,-56 57,-27 55,4Z"/></svg>
+    <i></i>
+  </div>
+  <div class="tourcard" id="tourCard">
+    <div aria-live="polite">
+      <section>
+        <h2 id="tourTitle1">Antes de começar</h2>
+        <div class="paths" role="group" aria-labelledby="tourTitle1"><button type="button" data-path="ready" aria-pressed="true">Já tenho dados</button><button type="button" data-path="new" aria-pressed="false">Estou a começar</button></div>
+        <div data-for="ready">
+          <p>Só falta o token: a chave que deixa esta página ler os teus dados.</p>
+          <ol>
+            <li><span>Abre a <a href="https://eu.kobotoolbox.org/#/account/security" target="_blank" rel="noopener noreferrer">página do token</a> no KoboToolbox e copia a «Chave de API» (API Key).</span></li>
+            <li><span>Volta aqui e cola-a nas <button class="textbtn" id="tourToken" type="button">Definições</button>.</span></li>
+          </ol>
+          <p>A conta tem de ser do servidor UE. Não partilhes o token.</p>
+        </div>
+        <div data-for="new" hidden>
+          <p data-only="field">Os formulários, de inquéritos ou de contagens, fazem-se no KoboToolbox. Esta página analisa os dados.</p>
+          <p data-only="bici">Os formulários das linhas e das viagens fazem-se no KoboToolbox. Esta página analisa os dados.</p>
+          <ol>
+            <li><span><a href="https://eu.kobotoolbox.org/accounts/signup/" target="_blank" rel="noopener noreferrer">Cria uma conta</a> no servidor UE.</span></li>
+            <li><span><a href="https://support.kobotoolbox.org/quick_start.html" target="_blank" rel="noopener noreferrer">Cria e publica um formulário</a>.</span></li>
+            <li><span><a href="https://support.kobotoolbox.org/kobocollect_on_android_latest.html" target="_blank" rel="noopener noreferrer">Instala a app KoboCollect</a> e recolhe respostas.</span></li>
+            <li><span>Volta aqui e escolhe «Já tenho dados».</span></li>
+          </ol>
+          <p>Os guias estão em inglês. Esta visita repete-se nas Definições.</p>
+        </div>
+      </section>
+      <section hidden>
+        <h2 id="tourTitle2">Escolhe um projeto</h2>
+        <p>Os teus projetos aparecem aqui. Clica num e a página descarrega as respostas e calcula os resultados. A pesquisa também encontra inquéritos e abre-os logo.</p>
+        <p>Ao abrir um projeto, a página atualiza todos os seus inquéritos. Também podes atualizar no topo.</p>
+        <dl>
+          <div><dt>O inquérito aberto</dt><dd>Sincronizar Inquérito</dd></div>
+          <div><dt>Todos os inquéritos</dt><dd>Sincronizar tudo</dd></div>
+        </dl>
+      </section>
+      <section hidden>
+        <h2 id="tourTitle3">Vê os resultados</h2>
+        <p>Com um inquérito aberto, este menu leva-te a cada secção e mostra onde estás. Por cima dele, mudas de inquérito com um clique. «Projetos» leva-te aos outros projetos.</p>
+        <dl>
+          <div data-tab="#countOverview"><dt>O essencial da contagem</dt><dd></dd></div>
+          <div data-tab="#countPoints"><dt>Peões em cada ponto</dt><dd></dd></div>
+          <div data-tab="#countMap"><dt>Os locais de contagem</dt><dd></dd></div>
+          <div data-tab="#countDay"><dt>As horas de mais movimento</dt><dd></dd></div>
+          <div data-tab="#countWho"><dt>Zona, género e idade</dt><dd></dd></div>
+          <div data-tab="#countSessions"><dt>Cada sessão de contagem</dt><dd></dd></div>
+          <div data-tab="#bbOverview"><dt>O essencial dos comboios</dt><dd></dd></div>
+          <div data-tab="#bbLines"><dt>Mapa e perfil de cada linha</dt><dd></dd></div>
+          <div data-tab="#bbStops"><dt>Quem entra em cada paragem</dt><dd></dd></div>
+          <div data-tab="#bbTrips"><dt>Calendário e pontualidade</dt><dd></dd></div>
+          <div data-tab="#bbSafety"><dt>Adultos, ocorrências e mudanças de paragem</dt><dd></dd></div>
+          <div data-tab="#bbImpact"><dt>Quilómetros e atividade física</dt><dd></dd></div>
+          <div data-tab="#bbCheck"><dt>Viagens e linhas a rever</dt><dd></dd></div>
+          <div data-tab="#overview"><dt>O essencial do projeto e do inquérito</dt><dd></dd></div>
+          <div data-tab="#collection"><dt>O ritmo do trabalho</dt><dd></dd></div>
+          <div data-tab="#questions"><dt>Cada resposta em detalhe</dt><dd></dd></div>
+          <div data-tab="#members"><dt>Membros do agregado e outros grupos</dt><dd></dd></div>
+          <div data-tab="#crosstabs"><dt>Diferenças entre grupos</dt><dd></dd></div>
+          <div data-tab="#map"><dt>Os locais das entrevistas</dt><dd></dd></div>
+        </dl>
+      </section>
+      <section hidden>
+        <h2 id="tourTitle4">Aprofunda e guarda</h2>
+        <p data-with="#ai">A IA só trabalha quando pedes, com a tua chave. Tudo o resto funciona sem ela.</p>
+        <dl>
+          <div data-tab="#ai"><dt>Conclusões e respostas abertas</dt><dd></dd></div>
+          <div data-tab="#quality"><dt>O que convém rever</dt><dd></dd></div>
+          <div data-tab="#copy"><dt>Versões e sincronizações</dt><dd></dd></div>
+          <div data-tab="#export"><dt>Excel, PDF e outros ficheiros</dt><dd></dd></div>
+        </dl>
+        <p class="after">No fim da página, a «Ficha técnica» explica os cálculos.</p>
+      </section>
+      <section hidden>
+        <h2 id="tourTitle5">Ajusta à tua maneira</h2>
+        <p>As Definições estão sempre neste botão.</p>
+        <dl>
+          <div><dt>Token e ponte</dt><dd>Ligação ao KoboToolbox</dd></div>
+          <div><dt>Chave e gastos estimados</dt><dd>Análise com IA</dd></div>
+          <div><dt>Contas escondidas ao projetar</dt><dd>Modo apresentação</dd></div>
+          <div><dt>Espaço ocupado e proteção</dt><dd>Cópia local</dd></div>
+          <div><dt>Rever estes passos</dt><dd>Visita guiada</dd></div>
+        </dl>
+      </section>
+    </div>
+    <div class="tourfoot"><span id="tourCount"></span><button class="textbtn" id="tourSkip" type="button">Saltar</button><button class="textbtn" id="tourBack" type="button" hidden>Anterior</button><button class="btn primary" id="tourNext" type="button">Seguinte</button></div>
+  </div>
+</dialog>
+
+<dialog id="sent" class="modal" aria-labelledby="sentTitle">
+  <div class="sheet">
+    <form class="sheethead" method="dialog"><h2 id="sentTitle"></h2><button class="btn">Fechar</button></form>
+    <p id="sentIntro"></p>
+    <h3>Em resumo</h3>
+    <dl>
+      <div><dt>Enviado</dt><dd id="sentData"></dd></div>
+      <div><dt>Não enviado</dt><dd>Localizações GPS, códigos, contas, observações do inquiridor ou facilitador e nomes pedidos em perguntas de identificação.</dd></div>
+      <div><dt>Tem em conta</dt><dd>Os nomes escritos dentro das respostas não são tapados. O fornecedor da IA pode guardar o pedido até 30 dias, ou mais se os seus filtros o assinalarem.</dd></div>
+    </dl>
+    <h3>O pedido completo</h3>
+    <p class="help">Para quem quiser ver tudo, palavra por palavra.</p>
+    <div class="request" id="sentRequest"></div>
+  </div>
+</dialog>
+
+<dialog id="print" class="modal" aria-labelledby="printTitle">
+  <div class="sheet">
+    <form class="sheethead" method="dialog"><h2 id="printTitle">Relatório em PDF</h2><button class="btn">Fechar</button></form>
+    <p>Escolhe o que queres incluir.</p>
+    <div class="row pall"><button class="textbtn" id="printAll" type="button">Selecionar tudo</button><button class="textbtn" id="printNone" type="button">Limpar</button></div>
+    <div id="printParts"></div>
+    <div class="pfoot"><button class="btn primary" id="printRun" type="button">Gerar PDF</button><p class="help">Na janela que se abre, escolhe «Guardar como PDF» como destino.</p></div>
+    <div class="error" id="printError" role="alert" hidden></div>
+  </div>
+</dialog>
+
+<!-- The limits quoted here are checked against the code by tests/methods.test.mjs. -->
+<dialog id="methods" class="modal" aria-labelledby="methodsTitle">
+  <div class="sheet">
+    <form class="sheethead" method="dialog"><h2 id="methodsTitle">Ficha técnica</h2><button class="btn">Fechar</button></form>
+    <p>Os números são calculados neste navegador, por regras fixas: os mesmos dados dão sempre os mesmos resultados. A IA não faz os cálculos.</p>
+    <h3>Normas e formatos internacionais</h3>
+    <ul class="norms">
+      <li><b>ISO 8601</b>datas nos ficheiros exportados</li>
+      <li><b>WGS 84</b>coordenadas GPS</li>
+      <li><b>RFC 7946</b>exportação de pontos em GeoJSON</li>
+      <li><b>XLSForm</b>estrutura dos formulários</li>
+    </ul>
+    <h3>Como se calcula</h3>
+    <dl>
+      <div><dt>Dados usados</dt><dd>As submissões que estavam no KoboToolbox na última sincronização, na versão mais recente de cada uma.</dd></div>
+      <div><dt>Percentagens</dt><dd>Sobre quem respondeu à pergunta, sem contar respostas em branco, e sempre ao lado da contagem. Com menos de 20 respostas não têm casas decimais, e uma só resposta muda-as muito. Na resposta múltipla podem somar mais de 100%.</dd></div>
+      <div><dt>Recusas</dt><dd>Quando a pergunta de consentimento abre a maior parte do formulário e a resposta não o abriu, a submissão conta como recusa: fica fora do gráfico diário, da duração mediana e da escolha dos principais resultados.</dd></div>
+      <div><dt>Visão geral do projeto</dt><dd>Junta os inquéritos com o mesmo código no nome, incluindo os arquivados no KoboToolbox. O estudo, os temas, os locais, as línguas e a equipa são lidos dos formulários. Participações: uma por entrevista feita, mais os participantes escritos em cada sessão; num inquérito só de mulheres, pelo nome, todas contam como mulheres. Horas de conversa: duração mediana de cada inquérito vezes o número de entrevistas ou sessões. Um local ou um nome escrito de duas maneiras conta duas vezes, exceto se só mudarem maiúsculas ou acentos. Entre inquéritos comparam-se as respostas mais dadas, sem teste estatístico.</dd></div>
+      <div data-only="bici"><dt>Comboios de bicicleta</dt><dd>Um projeto com o formulário das linhas e o das viagens. Cada linha conta na sua versão mais recente. Viagem de criança: uma criança numa viagem. Quilómetros: pelo traçado da linha, da paragem de cada criança até à escola. Crianças por adulto: no troço mais cheio, com os maquinistas e os outros adultos da viagem. Uma viagem chega à hora até 5 minutos depois da prevista. Uma paragem a mais de 75 m do traçado fica a verificar. Dias sem registo: dias da linha, entre a primeira e a última viagem do projeto, sem viagem nem cancelamento.</dd></div>
+      <div><dt>Perguntas numéricas</dt><dd>Média, mediana, desvio-padrão amostral (n&nbsp;−&nbsp;1) e quartis por interpolação linear: tipo 7 de Hyndman e Fan, o método habitual do R e do Excel.</dd></div>
+      <div><dt>Pirâmide etária</dt><dd>Grupos de cinco anos, por sexo, até 80 ou mais.</dd></div>
+      <div><dt>Cruzamentos</dt><dd>Teste a partir de 20 submissões com as duas respostas. Qui-quadrado de Pearson, se cumprir as condições de Cochran (nenhuma frequência esperada abaixo de 1 e, no máximo, 20% abaixo de 5). Se não, teste de permutação com 9999 repetições. Há diferença significativa quando p &lt; 0,05. Se uma das respostas for a mesma em quase todo o bairro ou aldeia (urbano ou rural, por exemplo), a permutação compara os locais e não as submissões.</dd></div>
+      <div><dt>Força da associação</dt><dd>V de Cramér com a correção de Bergsma, lido pelos limiares de Cohen (0,1, 0,3 e 0,5) ajustados ao tamanho do quadro.</dd></div>
+      <div><dt>Diferenças em destaque</dt><dd>Só entre grupos com 10 ou mais respostas, por qui-quadrado com correção de Bonferroni. As que dependem do local têm também de passar na comparação entre locais.</dd></div>
+      <div><dt>Alertas de qualidade</dt><dd>Possível duplicado: as mesmas coordenadas com menos de 10 minutos de intervalo. Data improvável: recolha mais de 90 dias antes de ser recebida, ou depois. Entrevista curta: menos de 25% da duração mediana. Valor invulgar: a mais de 1,5 amplitudes interquartis dos quartis (regra de Tukey), ou 3 nos números pequenos e nos dados por pessoa; nas idades, mais de 100 anos. Também se verificam respostas obrigatórias, GPS e «outro» por especificar. Um alerta pede revisão, não prova um erro.</dd></div>
+    </dl>
+    <h3>Limites</h3>
+    <p>Os resultados não têm ponderação nem margens de erro, e os testes supõem uma amostra aleatória simples. Descrevem quem foi entrevistado: generalizar depende de como a amostra foi escolhida. Uma associação não prova uma causa.</p>
+    <h3>Referências</h3>
+    <p class="refs">Pearson (1900) · Cochran (1954) · Tukey (1977) · Cohen (1988) · Hyndman e Fan (1996) · Phipson e Smyth (2010) · Bergsma (2013)</p>
+    <p class="refs">São normas e métodos de referência. A página não tem certificação de nenhuma entidade.</p>
+  </div>
+</dialog>
+
+<div class="loading" id="loading" hidden><b role="status"></b><span></span><i aria-hidden="true"></i></div>
+
+<!-- The drawing behind the hero, in the colours of the splash: contour lines for Field, for Bici a few
+     street blocks turned like the splash's plan, with a stretch of the line and two stops where the card leaves room. -->
+<script>
+{
+  const s = document.getElementById('contours'), cx = 470, cy = 300;
+  let out = '';
+  if (document.documentElement.dataset.edition === 'bici') {
+    const xs = [-60, 70, 190, 320, 440, 560, 700, 830], ys = [-40, 80, 250, 360, 470, 580];
+    for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
+      out += `<rect x="${xs[i] + 9}" y="${ys[j] + 9}" width="${xs[i + 1] - xs[i] - 18}" height="${ys[j + 1] - ys[j] - 18}" rx="8" fill="none" stroke="#d8d0c7" stroke-width="1.1"/>`;
+    }
+    out += '<path d="M560 -60V250H900" fill="none" stroke="#e7a614" stroke-width="1.8" stroke-dasharray="7 8" stroke-linecap="round"/>';
+    for (const [x, y] of [[560, 160], [630, 250]]) out += `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#e7a614" stroke-width="1.8"/>`;
+    s.innerHTML = `<g transform="rotate(-10 ${cx} ${cy})">${out}</g>`;
+  } else {
+    for (let k = 1; k <= 11; k++) {
+      const r0 = 22 * k + 10; let d = '';
+      for (let a = 0; a <= 360; a += 6) {
+        const t = a * Math.PI / 180, r = r0 * (1 + 0.09 * Math.sin(3 * t + k * 0.5) + 0.05 * Math.cos(5 * t - k * 0.3));
+        d += (a ? 'L' : 'M') + (cx + r * 1.25 * Math.cos(t)).toFixed(1) + ',' + (cy + r * Math.sin(t)).toFixed(1);
+      }
+      out += `<path d="${d}Z" fill="none" stroke="${k === 4 ? '#e7a614' : '#d8d0c7'}" stroke-width="${k === 4 ? 1.6 : 1.1}"/>`;
+    }
+    s.innerHTML = out;
+  }
+}
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
