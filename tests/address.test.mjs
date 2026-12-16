@@ -58,7 +58,7 @@ test('without session storage the page stays rather than risk a loop', () => {
   assert.deepEqual(visit('https://antoniotorres-clients.github.io/bici/', new Map(), { broken: true }).moves, []);
 });
 
-test('the share preview names the public address and its image is served there', () => {
-  assert.match(page, /<meta property="og:url" content="https:\/\/antoniotorres\.eu\/field\/">/);
-  assert.match(page, /<meta property="og:image" content="https:\/\/antoniotorres\.eu\/field\/share\.png">/);
+test('the share preview names the public address, and has no image yet', () => {
+  assert.match(page, /<meta property="og:url" content="https:\/\/antoniotorres\.eu\/bici\/">/);
+  assert.doesNotMatch(page, /og:image|share\.png/);
 });

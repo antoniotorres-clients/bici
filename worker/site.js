@@ -2,9 +2,8 @@
 //
 // GitHub Pages publishes the page at antoniotorres-clients.github.io/bici/. This Worker serves those same files at
 // antoniotorres.eu/bici, so the browser keeps showing antoniotorres.eu, where Bici's tokens and local copies already
-// live. It also writes Bici's title and link preview into the HTML, because apps that show a preview run no script. It
-// only serves the public files of the page: Kobo and the AI providers are called by the browser directly, never through
-// here. It stores nothing and logs nothing.
+// live. It only serves the public files of the page, as they are (the title and the link preview are in index.html):
+// Kobo and the AI providers are called by the browser directly, never through here. It stores nothing and logs nothing.
 //
 // The old address /bici-viewer moves on to the new one with the rest of the path, so links shared before keep working:
 // 302 while the change is recent (a browser keeps a 301 for ever, which would loop if it were reverted).
@@ -18,19 +17,6 @@ export const MOVED = { '/bici-viewer': '/bici' };
 
 // Request headers passed on, so that the browser cache keeps working. Nothing else (no cookies) is sent.
 const FORWARDED = ['Accept', 'If-None-Match', 'If-Modified-Since'];
-
-// Bici's title and link preview, written over the ones in site/index.html, which are still Field's until the Field edition
-// is removed (the <title> element, and the block between <!-- preview --> and <!-- /preview -->). No image yet.
-const BICI_HEAD = {
-  title: '<title>Bici</title>',
-  preview: [
-    '<meta property="og:type" content="website">',
-    '<meta property="og:url" content="https://antoniotorres.eu/bici/">',
-    '<meta property="og:title" content="Bici">',
-    '<meta property="og:description" content="Automatic analysis of school bike buses">',
-    '<meta name="twitter:card" content="summary">',
-  ].join('\n'),
-};
 
 const under = (pathname, base) => pathname === base || pathname.startsWith(base + '/');
 
@@ -62,15 +48,6 @@ export function publicLocation(location, publicOrigin, base = BASES[0]) {
     if (under(location.split(/[?#]/)[0], pagesBase)) return base + location.slice(pagesBase.length);
   }
   return location;
-}
-
-// Bici's HTML: its own title and preview. Anything without the markers and a title is left as it is.
-export function biciHead(html) {
-  const start = html.indexOf('<!-- preview -->');
-  const end = html.indexOf('<!-- /preview -->');
-  const title = /<title>[^<]*<\/title>/;
-  if (start < 0 || end < start || !title.test(html.slice(0, start))) return html;
-  return (html.slice(0, start) + BICI_HEAD.preview + html.slice(end + '<!-- /preview -->'.length)).replace(title, BICI_HEAD.title);
 }
 
 function reply(status, message, extra = {}) {
@@ -111,11 +88,6 @@ export async function handle(request) {
   out.delete('Set-Cookie');
   const location = out.get('Location');
   if (location) out.set('Location', publicLocation(location, url.origin, base));
-  const html = /^text\/html/i.test(out.get('Content-Type') || '');
-  if (base === '/bici' && html && upstream.status === 200 && request.method === 'GET') {
-    out.delete('Content-Length');
-    return new Response(biciHead(await upstream.text()), { status: 200, statusText: upstream.statusText, headers: out });
-  }
   return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: out });
 }
 

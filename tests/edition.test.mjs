@@ -1,7 +1,5 @@
-// Field and Bici: one code base, two pages that never show each other (site/js/edition.js). This repository publishes
-// Bici only (the script "edition" in index.html); Field's code stays here until it is removed. Each project
-// shows on one page only, each page keeps its own storage, and each login screen offers only its own demos.
-// All data is invented.
+// Bici (site/js/edition.js). It shared Field's code until 2026-12-16 and was copied from it: this repository publishes
+// Bici only, keeps Bici's storage, shows no count project and offers only Bici's demo. All data is invented.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -17,54 +15,29 @@ const page = read('index.html');
 
 /* ---------- which page this is ---------- */
 const script = page.match(/<script id="edition">([\s\S]*?)<\/script>/)[1];
-function editionAt(href) {
-  const url = new URL(href);
-  const attributes = {};
-  const icons = ['favicon.png', 'favicon.svg', 'apple-touch-icon.png'].map((href) => {
-    const link = { href, getAttribute: () => link.href, setAttribute: (_, v) => { link.href = v; } };
-    return link;
-  });
-  const document = { title: 'Field', documentElement: { setAttribute: (k, v) => { attributes[k] = v; } }, querySelectorAll: () => icons };
-  vm.runInNewContext(script, { location: { hostname: url.hostname, pathname: url.pathname, search: url.search }, document });
-  return { edition: attributes['data-edition'], title: document.title, icons: icons.map((l) => l.href) };
-}
 
-test('this repository publishes Bici at every address, and names it before anything is drawn', () => {
+test('the page is Bici at every address, named before anything is drawn, with its own title and icons', () => {
   assert.ok(page.indexOf('<script id="edition">') < page.indexOf('<link rel="stylesheet"'));
   assert.ok(page.indexOf('<script id="edition">') < page.indexOf('<body'));
-  for (const href of ['https://antoniotorres.eu/bici/', 'https://antoniotorres.eu/bici', 'https://antoniotorres.eu/bici/?lang=en',
-    'https://antoniotorres.eu/bici-viewer/', 'https://antoniotorres-clients.github.io/bici/', 'https://bici-site.example.workers.dev/bici/',
-    'http://localhost:8000/', 'http://127.0.0.1:5500/site/index.html?lang=en', 'https://antoniotorres.eu/field/']) {
-    assert.deepEqual(editionAt(href), { edition: 'bici', title: 'Bici', icons: ['favicon-bici.png', 'favicon-bici.svg', 'apple-touch-icon-bici.png'] }, href);
-  }
-});
-
-test('the icons that Bici asks for exist', () => {
+  const attributes = {};
+  vm.runInNewContext(script, { document: { documentElement: { setAttribute: (k, v) => { attributes[k] = v; } } } });
+  assert.deepEqual(attributes, { 'data-edition': 'bici' });
+  assert.deepEqual(Object.keys(EDITIONS), ['bici']);
+  assert.match(page, /<title>Bici<\/title>/);
+  // The icons are Bici's under the usual names: Field's were removed with its edition.
   const files = readdirSync(new URL('../site/', import.meta.url));
-  for (const icon of editionAt('https://antoniotorres.eu/bici/').icons) assert.ok(files.includes(icon), icon);
+  assert.ok(!files.some((f) => /-bici\./.test(f)));
+  assert.match(read('favicon.svg'), /#2a6fb0|#1f5487/i, 'the svg icon is Bici\'s blue');
 });
 
 /* ---------- storage ---------- */
-test('Field keeps the storage names from before the split, and Bici has its own', async () => {
-  assert.equal(EDITION_ID, 'field'); // without a document, as in these tests
-  assert.equal(storageKey('token'), 'kc.token');
-  assert.equal(EDITIONS.field.db, 'kobo-companion');
-  globalThis.document = { documentElement: { dataset: { edition: 'bici' } } };
-  try {
-    const bici = await import('../site/js/edition.js?bici');
-    assert.equal(bici.EDITION_ID, 'bici');
-    assert.equal(bici.storageKey('token'), 'bici.token');
-  } finally {
-    delete globalThis.document;
-  }
-  const prefixes = Object.values(EDITIONS).map((e) => e.prefix);
-  const dbs = Object.values(EDITIONS).map((e) => e.db);
-  assert.equal(new Set(prefixes).size, prefixes.length);
-  assert.equal(new Set(dbs).size, dbs.length);
-  for (const a of prefixes) for (const b of prefixes) if (a !== b) assert.ok(!a.startsWith(b), `${a} inside ${b}`);
+test('Bici keeps the storage names it had as Bici Viewer', () => {
+  assert.equal(EDITION_ID, 'bici'); // without a document, as in these tests
+  assert.equal(storageKey('token'), 'bici.token');
+  assert.equal(EDITIONS.bici.db, 'bici-viewer');
 });
 
-test('every name the page stores goes through the edition, so one page never reads the other\'s token', () => {
+test('every name the page stores goes through the edition', () => {
   for (const f of readdirSync(new URL('../site/js/', import.meta.url)).filter((f) => f.endsWith('.js') && f !== 'edition.js')) {
     const code = read(`js/${f}`);
     assert.doesNotMatch(code, /['"`](kc|bici)\.[a-z]/i, f);
@@ -72,7 +45,7 @@ test('every name the page stores goes through the edition, so one page never rea
   }
 });
 
-/* ---------- which projects each page shows ---------- */
+/* ---------- which projects this page shows ---------- */
 const line = formClass(parseForm(load('bikebus-line-form.json')));
 const trip = formClass(parseForm(load('bikebus-trip-form.json')));
 const count = formClass(parseForm(load('count-form.json')));
@@ -87,7 +60,7 @@ test('each form has its class, and a project its family', () => {
   assert.equal(familyOf([survey]), 'survey');
 });
 
-test('a project shows on one page only, and on none while a form is not read', () => {
+test('Bici shows bike bus projects only, never surveys or counts, and nothing while a form is not read', () => {
   const items = [
     { uid: 'a1', name: 'T25012 Menongue - Agregado' }, { uid: 'a2', name: 'T25012 Menongue - Grupo focal' },
     { uid: 'b1', name: 'T26001 Escola Alfa - Linhas' }, { uid: 'b2', name: 'T26001 Escola Alfa - Viagens' }, { uid: 'b3', name: 'T26001 Escola Alfa - Famílias' },
@@ -96,44 +69,33 @@ test('a project shows on one page only, and on none while a form is not read', (
     { uid: 'f1', name: 'T26003 Escola Beta - Linhas' }, { uid: 'f2', name: 'T26003 Escola Beta - Famílias' },
   ];
   const classes = { a1: survey, a2: survey, b1: line, b2: trip, b3: survey, c1: count, c2: count, d1: survey, e1: line, f1: line };
-  const on = (kinds) => [...editionUids(items, (uid) => classes[uid], kinds)].sort();
-  assert.deepEqual(on(EDITIONS.field.kinds), ['a1', 'a2', 'c1', 'c2', 'd1']);
-  assert.deepEqual(on(EDITIONS.bici.kinds), ['b1', 'b2', 'b3', 'e1']);
-  // f2 has no class yet: Escola Beta waits on both pages, even though its line form is known.
-  const all = [...on(EDITIONS.field.kinds), ...on(EDITIONS.bici.kinds)];
-  assert.ok(!all.includes('f1') && !all.includes('f2'));
-  assert.equal(new Set(all).size, all.length, 'no survey on both pages');
+  // b3 is a survey of a bike bus project, so it shows here. f2 has no class yet: Escola Beta waits.
+  assert.deepEqual([...editionUids(items, (uid) => classes[uid], EDITIONS.bici.kinds)].sort(), ['b1', 'b2', 'b3', 'e1']);
 });
 
-/* ---------- each page's own markup ---------- */
-test('each login screen offers only the demos of its page, and every demo of its page', () => {
+/* ---------- this page's markup ---------- */
+test('the login screen offers the demo of Bici, and only that', () => {
   const blocks = [...page.matchAll(/<p class="gatedemo" data-only="(\w+)">([\s\S]*?)<\/p>/g)];
-  assert.deepEqual(blocks.map((m) => m[1]).sort(), Object.keys(EDITIONS).sort());
-  for (const [, id, html] of blocks) {
-    assert.deepEqual([...html.matchAll(/data-demo="(\w+)"/g)].map((m) => m[1]), EDITIONS[id].demos, id);
-  }
-  assert.equal([...page.matchAll(/data-demo="/g)].length, blocks.reduce((n, m) => n + [...m[2].matchAll(/data-demo="/g)].length, 0), 'no demo button outside them');
+  assert.deepEqual(blocks.map((m) => m[1]), ['bici']);
+  assert.deepEqual([...blocks[0][2].matchAll(/data-demo="(\w+)"/g)].map((m) => m[1]), EDITIONS.bici.demos);
+  assert.equal([...page.matchAll(/data-demo="/g)].length, EDITIONS.bici.demos.length, 'no demo button outside them');
 });
 
-test('markup of one page names a page that exists, and each page has its name and subtitle', () => {
+test('markup of one edition names Bici, which has its name and subtitle', () => {
   const ids = [...page.matchAll(/data-only="([^"]+)"/g)].flatMap((m) => m[1].split(' '));
   assert.ok(ids.length);
-  for (const id of ids) assert.ok(Object.hasOwn(EDITIONS, id), id);
-  for (const [id, e] of Object.entries(EDITIONS)) {
-    assert.match(page, new RegExp(`<div data-only="${id}"><b>${e.name}</b><span>[^<]+</span></div>`), id);
-    assert.match(page, new RegExp(`<span data-only="${id}">${e.name}</span>`), id);
-  }
-  const css = read('css/app.css');
-  for (const id of Object.keys(EDITIONS)) assert.ok(css.includes(`html[data-edition="${id}"] [data-only]:not([data-only~="${id}"])`), id);
+  assert.deepEqual([...new Set(ids)], ['bici']);
+  assert.match(page, /<div data-only="bici"><b>Bici<\/b><span>[^<]+<\/span><\/div>/);
+  assert.match(page, /<span data-only="bici">Bici<\/span>/);
+  assert.ok(read('css/app.css').includes('html[data-edition="bici"] [data-only]:not([data-only~="bici"])'));
 });
 
-test('Field never names Bici outside the markup for Bici, and the reverse', () => {
+test('Bici never names Field, and has no count section', () => {
   const body = page.slice(page.indexOf('<body')).replace(/<!--[\s\S]*?-->/g, '');
-  const outside = (id) => body.replace(new RegExp(`<(\\w+)[^>]*data-only="${id}"[^>]*>[\\s\\S]*?</\\1>`, 'g'), '');
-  // The bike bus sections and the count sections are drawn only for their kind of project, which only one page has.
-  const shared = (html) => html.replace(/<(\w+)[^>]*class="[^"]*\b(bike-data|count-data)\b[^"]*"[^>]*>[\s\S]*?<\/\1>/g, '');
-  assert.doesNotMatch(shared(outside('bici')), /\bBici\b/);
-  assert.doesNotMatch(shared(outside('field')), /\bField\b(?! Counter)|Kobo Viewer/);
+  assert.doesNotMatch(body, /\bField\b(?! Counter)|count-data|Kobo Viewer/);
+  for (const f of readdirSync(new URL('../site/js/', import.meta.url)).filter((f) => f.endsWith('.js'))) {
+    for (const m of read(`js/${f}`).matchAll(/(['"`])(?:(?!\1)[^\n\\]|\\.)*\1/g)) assert.doesNotMatch(m[0], /\bField\b(?! Counter)/, `js/${f}: ${m[0].slice(0, 80)}`);
+  }
 });
 
 test('no page is called a Viewer any more: not in the markup, nor in any text of the code', () => {

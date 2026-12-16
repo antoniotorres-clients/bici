@@ -9,9 +9,8 @@ import { RELAY_URL } from '../site/js/config.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('Field keeps kc.* and the IndexedDB kobo-companion; Bici keeps bici.* and the IndexedDB bici-viewer', () => {
-  assert.equal(EDITIONS.field.prefix, 'kc.');
-  assert.equal(EDITIONS.field.db, 'kobo-companion');
+// Field's names (kc.*, the IndexedDB kobo-companion, kc.moved) are kept, and tested, in its own repository.
+test('Bici keeps bici.* and the IndexedDB bici-viewer', () => {
   assert.equal(EDITIONS.bici.prefix, 'bici.');
   assert.equal(EDITIONS.bici.db, 'bici-viewer');
   assert.match(read('site/js/store.js'), /const DB_NAME = EDITION\.db;/);

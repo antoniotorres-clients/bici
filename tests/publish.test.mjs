@@ -18,11 +18,6 @@ test('index.html loads only the two local files that the deploy step renames, th
   assert.deepEqual(addresses.filter((a) => !vendor.includes(a)).sort(), [...icons, 'css/app.css', 'js/main.js'].sort());
 });
 
-test('the image shown when the link is shared exists at its public address', () => {
-  const image = read('index.html').match(/<meta property="og:image" content="https:[/]{2}antoniotorres\.eu\/field\/([^"]+)">/);
-  assert.ok(image && existsSync(new URL(image[1], site)));
-});
-
 test('the font comes from this site', () => {
   const files = [...read('vendor/lato/lato.css').matchAll(/url\(([^)]*)\)/g)].map((m) => m[1]);
   assert.equal(files.length, 8);
