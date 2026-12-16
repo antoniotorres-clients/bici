@@ -1,7 +1,7 @@
 # Bike bus forms (KoboToolbox)
 
-Two XLSForms for school bike buses ("comboios de bicicletas"). The kobo-viewer reads the submissions and analyses them
-as a bike bus project.
+Two XLSForms for school bike buses ("comboios de bicicletas"). The Bici page (`site/`) reads the submissions and
+analyses them as a bike bus project.
 
 | File | Form | Who, when | One submission per |
 |---|---|---|---|
@@ -47,14 +47,14 @@ Tests keep it this way: a stop has exactly the four counters, each with 0 by def
 
 ## Naming in Kobo
 
-Name both forms with the same project code, so kobo-viewer groups them as one project: `T27001 Matosinhos - Linhas`
+Name both forms with the same project code, so the page groups them as one project: `T27001 Matosinhos - Linhas`
 and `T27001 Matosinhos - Viagens`. Text before the code makes another project: `TEST - T26997 Comboios - Linhas` never
 mixes with real data.
 
-## The contract with kobo-viewer
+## The contract with the page
 
 The contract is the submission, not the form: any client that posts these paths, KoboCollect today or an app later,
-is read the same way. kobo-viewer recognises each form by the names of its fields, never by labels. A form is:
+is read the same way. The page recognises each form by the names of its fields, never by labels. A form is:
 
 - **a line form** when it has all of `line_code`, `route`, `stops/stop_id`, `stops/stop_name`, `stops/point`;
 - **a trip form** when it has all of `setup/line`, `setup/trip_date`, `setup/status`, `stops/stop_id`, `stops/girls_on`,
@@ -122,7 +122,7 @@ exact for the team and approximate for parents who joined halfway.
 
 ## Ready for an app
 
-The trip form can later be replaced, on the phone, by an app like Field Counter, with no change to kobo-viewer:
+The trip form can later be replaced, on the phone, by an app like Field Counter, with no change to the page:
 
 - The app posts the same submission to the same Kobo form, with `source` set to its name and its version in
   `app_version` (to be added then). Like Field Counter: the trip is the session, each tap an event, the submission is
@@ -132,7 +132,7 @@ The trip form can later be replaced, on the phone, by an app like Field Counter,
   KoboCollect does (to be confirmed when the app is built).
 - Names reserved for what only an app can record, added to the form when the app exists: `track` (geotrace of the trip,
   from the phone's GPS), and a repeat `taps` (`time`, `stop` order, `kind`: `on`, `off`, `adult_on`, `adult_off`,
-  `gender`) with one entry per tap. With them, kobo-viewer gets the time of every stop and the ratio per stretch with
+  `gender`) with one entry per tap. With them, the page gets the time of every stop and the ratio per stretch with
   parents included; without them it uses the counts.
 
 ## Media files of the trip form
@@ -146,5 +146,5 @@ Upload both to the trip form in Kobo (Settings, Media), then redeploy. `media/` 
   number, never names; empty at the school).
 
 Each line needs exactly `n_stops` rows, ordered from 1, school included. A line home lists the same `stop_id` values as
-its line to school, in reverse. For now both files are written by hand from the line forms; kobo-viewer will generate
+its line to school, in reverse. For now both files are written by hand from the line forms; the page will generate
 them later.

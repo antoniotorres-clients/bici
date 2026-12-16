@@ -1,12 +1,12 @@
 // The XLSForms of school bike buses, as data. tools/build-forms.mjs writes them to forms/*.xlsx; tests/forms.test.mjs
-// checks them. Field names are the contract that kobo-viewer reads (forms/README.md): never rename one, add new ones.
+// checks them. Field names are the contract that the Bici page reads (forms/README.md): never rename one, add new ones.
 // Labels are European Portuguese, the language of the maquinistas.
 //
 // A line runs one way. Its stops are listed in travel order and the school is one of them: the last stop of a line to
 // school, the first of a line home. A stop keeps its stop_id in both directions, so the stop where a child gets on in
 // the morning is the stop where the child gets off on the way back.
 
-// The fields that tell kobo-viewer which form it is reading, by name, never by label.
+// The fields that tell the page which form it is reading, by name, never by label.
 export const CONTRACT = {
   version: '1',
   line: ['line_code', 'route', 'stops/stop_id', 'stops/stop_name', 'stops/point'],

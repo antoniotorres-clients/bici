@@ -1,4 +1,4 @@
-// The XLSForms keep their contract with kobo-viewer, stay quick to fill on a bike, are internally consistent, match
+// The XLSForms keep their contract with the Bici page, stay quick to fill on a bike, are internally consistent, match
 // their media files, and the committed .xlsx files are what the definitions give. Media files hold invented data only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -45,7 +45,7 @@ function shown(relevant, values) {
   return Function(`return (${js});`)();
 }
 
-test('each form has the fields kobo-viewer recognises it by, and the other form does not', () => {
+test('each form has the fields the page recognises it by, and the other form does not', () => {
   const paths = (form) => new Set(named(form).map((r) => r.path));
   for (const path of CONTRACT.line) assert.ok(paths(LINE).has(path), `line ${path}`);
   for (const path of CONTRACT.trip) assert.ok(paths(TRIP).has(path), `trip ${path}`);
