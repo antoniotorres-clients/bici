@@ -84,8 +84,33 @@ test('the HTML of Bici has its own title and link preview, and is served as it i
   const head = page.slice(0, page.indexOf('</head>'));
   assert.match(head, /<title>Bici<\/title>/);
   assert.match(head, /<meta property="og:url" content="https:\/\/antoniotorres\.eu\/bici\/">/);
-  assert.match(head, /<meta property="og:title" content="Bici">/);
-  assert.doesNotMatch(head.replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, ''), /Field|share\.png|og:image/);
+  assert.match(head, /<meta property="og:title" content="Bici - Comboios de bicicletas, viagem a viagem\.">/);
+  assert.match(head, /<meta name="twitter:card" content="summary_large_image">/);
+  assert.doesNotMatch(head.replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, ''), /Field|share\.png/);
+});
+
+test('the share card is complete, in pt-PT, and its image is the 1200x630 PNG it names', () => {
+  const page = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+  const head = page.slice(0, page.indexOf('</head>'));
+  const meta = (key) => head.match(new RegExp(`<meta (?:name|property)="${key}" content="([^"]*)">`))?.[1];
+  const title = 'Bici - Comboios de bicicletas, viagem a viagem.';
+  assert.equal(meta('og:title'), title);
+  assert.equal(meta('twitter:title'), title);
+  const description = meta('description');
+  assert.match(description, /^Acompanha os comboios de bicicletas da escola/);
+  assert.equal(meta('og:description'), description);
+  assert.equal(meta('twitter:description'), description);
+  assert.equal(meta('twitter:card'), 'summary_large_image');
+  assert.equal(meta('og:image'), 'https://antoniotorres.eu/bici/og-image.png');
+  assert.equal(meta('twitter:image'), meta('og:image'));
+  assert.ok(meta('og:image:alt'));
+  assert.match(head, /<link rel="canonical" href="https:\/\/antoniotorres\.eu\/bici\/">/);
+  const png = readFileSync(new URL('../site/og-image.png', import.meta.url));
+  assert.equal(png.toString('latin1', 1, 4), 'PNG');
+  assert.equal(png.readUInt32BE(16), Number(meta('og:image:width')));
+  assert.equal(png.readUInt32BE(20), Number(meta('og:image:height')));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  assert.ok(png.length < 300 * 1024, `og-image.png is ${png.length} bytes; WhatsApp may drop a heavier preview`);
 });
 
 test('serves a file with its type and cache headers, sending only cache headers upstream', async () => {
