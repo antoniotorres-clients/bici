@@ -1,5 +1,5 @@
 // School bike bus projects: recognised by the field names of the line and trip forms, and their figures come out
-// right. All data is invented: a straight route of about 1.1 km, north to a school.
+// right. All data is fictional: a straight route of about 1.1 km, north to a school.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
