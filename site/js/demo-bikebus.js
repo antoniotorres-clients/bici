@@ -1,6 +1,6 @@
-// The invented school bike bus study of the demo: the line form and the trip form of the bike bus contract, as the Kobo
-// API would return them, and its visit. Two invented schools in Alvalade, Lisbon, with four lines to school and one line
-// home. Routes follow real streets (cycling routes over OpenStreetMap data, worked out once, between invented points);
+// The fictional school bike bus study of the demo: the line form and the trip form of the bike bus contract, as the Kobo
+// API would return them, and its visit. Two fictional schools in Alvalade, Lisbon, with four lines to school and one line
+// home. Routes follow real streets (cycling routes over OpenStreetMap data, worked out once, between fictional points);
 // schools, children, counts and notes are made up. The seed is fixed, so only the dates change: ten school weeks, the
 // last trip on the last weekday before today. The page itself classifies the project (kind.js) and opens the bike bus
 // screen; this file only supplies data and words. Loaded only by demo.js. Pure: no DOM, no network.
@@ -305,7 +305,7 @@ export const SCENARIO = {
   stations: ['Rua Reinaldo Ferreira', 'Avenida da Igreja', 'Avenida de Roma', 'Campo Grande'],
   stops: [
     { view: 'project', title: tx`O contexto: de bicicleta para a escola`,
-      text: tx`Num comboio de bicicletas, um grupo de crianças pedala para a escola com adultos a acompanhar, por um percurso fixo, com paragens e horas certas, como um autocarro. Em Alvalade, duas escolas inventadas para esta demonstração têm quatro linhas para a escola e uma de regresso a casa. A coordenação quer saber quantas crianças vão, de onde vêm, se o comboio é seguro e o que muda ao longo do período.` },
+      text: tx`Num comboio de bicicletas, um grupo de crianças pedala para a escola com adultos a acompanhar, por um percurso fixo, com paragens e horas certas, como um autocarro. Em Alvalade, duas escolas fictícias têm quatro linhas para a escola e uma de regresso a casa. A coordenação quer saber quantas crianças vão, de onde vêm, se o comboio é seguro e o que muda ao longo do período.` },
     { view: 'project', title: tx`Primeiro, na rua: o formulário do maquinista`,
       text: tx`Em cada viagem, um adulto, o maquinista, regista no KoboCollect quantas raparigas e rapazes entram e saem em cada paragem. As paragens e as horas vêm do formulário das linhas, por isso o da viagem só pede números e preenche-se em segundos, com o comboio parado. No fim, diz quantos adultos pedalaram, o tempo que fez e o que correu de outra maneira.` },
     { view: 'project', at: '#bbOverviewBody', title: tx`O período num relance`,

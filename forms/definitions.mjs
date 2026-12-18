@@ -1,5 +1,5 @@
 // The XLSForms of school bike buses, as data. tools/build-forms.mjs writes them to forms/*.xlsx; tests/forms.test.mjs
-// checks them. Field names are the contract that the Bici page reads (forms/README.md): never rename one, add new ones.
+// checks them. Field names are the contract that the Bici page reads (forms.md in the private hub): never rename one, add new ones.
 // Labels are European Portuguese, the language of the maquinistas.
 //
 // A line runs one way. Its stops are listed in travel order and the school is one of them: the last stop of a line to
@@ -76,7 +76,7 @@ const LINE = {
 // - the time of a stop is the phone's clock at the first child counted there, without a tap of its own.
 // lines.csv and stops.csv are the form's media files (forms/media/), the single source of lines for any client.
 // The submission is the contract, not this form: a later app (like Field Counter) posts the same paths and fills the
-// same counts, and may add per-tap detail under names reserved in forms/README.md.
+// same counts, and may add per-tap detail under names reserved in that contract.
 const stopValue = (column) => `pulldata('stops', '${column}', 'name', concat(\${line}, '-', \${order}))`;
 const TO = "${direction} = 'to_school'";
 const HOME = "${direction} = 'from_school'";

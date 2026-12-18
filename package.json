@@ -2,7 +2,7 @@
   "name": "bici",
   "version": "0.1.0",
   "private": true,
-  "description": "Bici: KoboToolbox forms and automatic analysis of school bike buses",
+  "description": "School bike bus monitoring with KoboToolbox",
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {

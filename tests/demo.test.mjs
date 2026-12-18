@@ -1,5 +1,5 @@
 // The demo for visitors without an account: it must never touch the real storage, Kobo or an AI provider, it must
-// exist only behind the login screen, and its invented study must have something to show at every stop.
+// exist only behind the login screen, and its fictional study must have something to show at every stop.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -134,7 +134,7 @@ test('on any day the fieldwork of the study ended the day before, and the earlie
 });
 
 /* ---------- the survey study (demo-data.js) ----------
-   Not a demo of this page (edition.js offers only the bike buses): kept as invented data for the tests of the survey
+   Not a demo of this page (edition.js offers only the bike buses): kept as fictional data for the tests of the survey
    analysis, which the survey tabs of a bike bus project use, and as the source of dice() for demo-bikebus.js. */
 
 test('each scenario opens one of its own surveys and every stop has words and a tab', () => {

@@ -8,7 +8,7 @@
 // The old address /bici-viewer moves on to the new one with the rest of the path, so links shared before keep working:
 // 302 while the change is recent (a browser keeps a 301 for ever, which would loop if it were reverted).
 //
-// Deploy: paste this file into the Worker in the Cloudflare dashboard and add its routes (see README).
+// Deploy: paste this file into the Worker in the Cloudflare dashboard and add its routes.
 
 export const PAGES_ORIGIN = 'https://antoniotorres-clients.github.io';
 export const PAGES_BASES = ['/bici'];

@@ -1,5 +1,5 @@
 // The XLSForms keep their contract with the Bici page, stay quick to fill on a bike, are internally consistent, match
-// their media files, and the committed .xlsx files are what the definitions give. Media files hold invented data only.
+// their media files, and the committed .xlsx files are what the definitions give. Media files hold fictional data only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';

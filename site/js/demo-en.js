@@ -1,4 +1,4 @@
-// English texts of the demo: the visit (demo.js), the invented studies (demo-data.js, demo-count.js) and the replies
+// English texts of the demo: the visit (demo.js), the fictional studies (demo-data.js, demo-count.js) and the replies
 // that stand in for the AI (demo-replies.js). Loaded only with them. The page's own rules read the questions of the study, so a question
 // keeps the words they look for: "benefits", "concerns", "Number of women", "assessment of". Village names stay as they are.
 import { addTexts } from './i18n.js';
@@ -6,7 +6,7 @@ import { addTexts } from './i18n.js';
 export const DEMO_EN = {
   /* ---------- bar and walk ---------- */
   'Queres usar isto no teu trabalho?': 'Would you like to use this in your work?',
-  'Demonstração com dados fictícios': 'Demo with invented data',
+  'Demonstração com dados fictícios': 'Demo with fictional data',
   'Demonstração': 'Demo',
   'Repetir visita': 'Repeat tour',
   'Agregados': 'Households',
@@ -326,7 +326,7 @@ export const DEMO_EN = {
   'Corrente saltou; 4 minutos parados.': 'Chain came off; stopped for 4 minutes.',
   'Avisou à saída; os pais confirmaram por telefone.': 'Said so when getting off; the parents confirmed by phone.',
   'O contexto: de bicicleta para a escola': 'The context: cycling to school',
-  'Num comboio de bicicletas, um grupo de crianças pedala para a escola com adultos a acompanhar, por um percurso fixo, com paragens e horas certas, como um autocarro. Em Alvalade, duas escolas inventadas para esta demonstração têm quatro linhas para a escola e uma de regresso a casa. A coordenação quer saber quantas crianças vão, de onde vêm, se o comboio é seguro e o que muda ao longo do período.': 'On a bike bus, a group of children cycles to school with adults alongside, on a fixed route, with stops and set times, like a bus. In Alvalade, two schools invented for this demo have four lines to school and one home. The coordination wants to know how many children ride, where they come from, whether the bike bus is safe and what changes over the term.',
+  'Num comboio de bicicletas, um grupo de crianças pedala para a escola com adultos a acompanhar, por um percurso fixo, com paragens e horas certas, como um autocarro. Em Alvalade, duas escolas fictícias têm quatro linhas para a escola e uma de regresso a casa. A coordenação quer saber quantas crianças vão, de onde vêm, se o comboio é seguro e o que muda ao longo do período.': 'On a bike bus, a group of children cycles to school with adults alongside, on a fixed route, with stops and set times, like a bus. In Alvalade, two fictional schools have four lines to school and one home. The coordination wants to know how many children ride, where they come from, whether the bike bus is safe and what changes over the term.',
   'Primeiro, na rua: o formulário do maquinista': 'First, on the street: the leader\'s form',
   'Em cada viagem, um adulto, o maquinista, regista no KoboCollect quantas raparigas e rapazes entram e saem em cada paragem. As paragens e as horas vêm do formulário das linhas, por isso o da viagem só pede números e preenche-se em segundos, com o comboio parado. No fim, diz quantos adultos pedalaram, o tempo que fez e o que correu de outra maneira.': 'On every trip, one adult, the leader, records in KoboCollect how many girls and boys get on and off at each stop. The stops and times come from the line form, so the trip form asks only for numbers and takes seconds, with the bike bus stopped. At the end, it says how many adults rode, what the weather was like and what went differently.',
   'O período num relance': 'The term at a glance',
